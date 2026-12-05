@@ -1,6 +1,6 @@
 # homebridge-reachy-mini
 
-[Français](README.fr.md) · [Changelog](CHANGELOG.md)
+[Lire en français](README.fr.md) · [English wiki](https://github.com/deadbone/homebridge-reachy-mini/wiki/English) · [Wiki en français](https://github.com/deadbone/homebridge-reachy-mini/wiki/Accueil) · [Changelog](CHANGELOG.md)
 
 ![Reachy Mini plugin icon](assets/icon.png)
 

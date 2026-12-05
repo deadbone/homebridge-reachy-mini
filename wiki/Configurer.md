@@ -1,0 +1,54 @@
+# Configurer le Wireless et le Lite
+
+[Accueil](Accueil.md) · [English](Configuration.md)
+
+Dans Homebridge UI, ouvre les réglages de **Reachy Mini** et ajoute une entrée sous **Robots**. Une même plateforme peut contenir plusieurs robots. Après une modification, enregistre les réglages et redémarre Homebridge.
+
+## Adresse de connexion
+
+| Installation | Adresse du service Reachy Mini à saisir |
+| --- | --- |
+| **Wireless** | `reachy-mini.local` ou l’adresse IP locale du robot. |
+| **Lite avec Homebridge et le service Reachy dans le même environnement réseau** | `127.0.0.1`. Le robot est branché en USB à la machine qui exécute le service. |
+| **Lite avec Homebridge sur un autre hôte, dans une VM ou dans un conteneur isolé** | L’IP locale de l’ordinateur relié au Lite par USB. Elle doit être joignable depuis l’environnement de Homebridge. |
+
+Le port par défaut est `8000`. Sur le Lite, le service écoute par défaut sur `127.0.0.1`. Pour y accéder depuis un autre environnement réseau, lance le service avec `reachy-mini-daemon --fastapi-host 192.168.1.42`, en remplaçant l’adresse d’exemple par l’IP locale de l’ordinateur USB. Laisse l’ordinateur et le service actifs pour tes automatisations. [Guide officiel Reachy Mini](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
+
+## Champs du formulaire
+
+| Champ dans Homebridge UI | Clé JSON | Description |
+| --- | --- | --- |
+| **Robot ID** | `robots[].id` | Identifiant unique, par exemple `salon`. Il accepte des lettres ASCII, des chiffres, des tirets et des traits de soulignement, et commence par une lettre ou un chiffre. Conserve cet identifiant si tu changes l’adresse ou le nom du robot. |
+| **Awake switch name** | `robots[].name` | Nom de l’interrupteur de réveil affiché dans Maison. |
+| **Hostname or IP address** | `robots[].host` | Nom d’hôte ou adresse IP, sans `http://`. |
+| **API port** | `robots[].port` | Port du service, `8000` par défaut. |
+| **Animation shortcuts** | `robots[].moves` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`), l’identifiant du mouvement (`move`) et la bibliothèque `emotions` ou `dances` (`library`, `emotions` par défaut). |
+| **Installed app shortcuts** | `robots[].apps` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`) et l’identifiant exact de l’application installée (`app`). |
+| **Awake state refresh interval (seconds)** | `pollInterval` | Intervalle d’actualisation de l’état, de 5 à 300 secondes. La valeur par défaut est 5. |
+
+Voici un bloc à placer dans le tableau `platforms` de `config.json` si tu préfères configurer les robots en JSON.
+
+```json
+{
+  "platform": "ReachyMini",
+  "name": "Reachy Mini",
+  "pollInterval": 5,
+  "robots": [
+    {
+      "id": "salon",
+      "name": "Reachy du salon",
+      "host": "reachy-mini.local",
+      "moves": [{ "name": "Reachy salue", "library": "emotions", "move": "welcoming1" }],
+      "apps": [{ "name": "Parler à Reachy", "app": "reachy_mini_conversation_app" }]
+    },
+    {
+      "id": "bureau",
+      "name": "Reachy du bureau",
+      "host": "192.168.1.42",
+      "port": 8000
+    }
+  ]
+}
+```
+
+Pour préserver les accessoires existants dans Maison, conserve l’identifiant du robot et les identifiants cibles de ses raccourcis lorsque tu modifies leurs libellés. [Voir les accessoires et automatisations](Accessoires-et-automatisations.md)

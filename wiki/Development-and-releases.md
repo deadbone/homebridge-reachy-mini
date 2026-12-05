@@ -1,0 +1,41 @@
+# Development and releases
+
+[Overview](English.md) · [Français](Developpement-et-publication.md)
+
+## Validate a change
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run verify:pack
+```
+
+The tests use simulated robots and HomeKit characteristics. The archive check opens the `.tgz` to verify compiled code, the Homebridge UI schema, the icon, the license and both READMEs. CI runs these checks on Node.js 22, 24 and 26. [View GitHub Actions runs](https://github.com/deadbone/homebridge-reachy-mini/actions)
+
+## Beta and stable channels
+
+| Trigger | Result |
+| --- | --- |
+| Open or update an in-repository pull request ready for review | A test version on the npm `beta` tag and a GitHub prerelease. |
+| Merge an in-repository pull request into `main` | A patch version bump and publication on the npm `latest` tag, with a matching `vX.Y.Z` tag and GitHub release. |
+| Stable tag or manual run from `main` | Publication of the stable version declared in `package.json`. A stable tag must match the package version. |
+
+Run the first publication from the project after the checks above, using `npm login` followed by `npm publish --tag latest`. Then configure GitHub Actions as a trusted publisher for the `deadbone/homebridge-reachy-mini` repository and `publish.yml` workflow. A manual run on `main` can create the matching tag and GitHub release if the version already exists on npm. [Publish workflow](https://github.com/deadbone/homebridge-reachy-mini/blob/main/.github/workflows/publish.yml) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+
+After publication, Homebridge UI offers updates on the **Plugins** tab. From the command line, use `npm install -g homebridge-reachy-mini@latest` for stable or `npm install -g homebridge-reachy-mini@beta` for beta, then restart Homebridge.
+
+## Homebridge verification
+
+The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 pixel icon. Verification and display of the icon on the catalog tile are managed by the Homebridge team. The code uses the Apache 2.0 license. [Homebridge verification process](https://github.com/homebridge/plugins#plugin-verification) · [License](https://github.com/deadbone/homebridge-reachy-mini/blob/main/LICENSE)
+
+## Release history
+
+### 0.1.0
+
+- Added support for Reachy Mini Wireless and USB-connected Lite.
+- Added a wake/sleep switch and optional shortcuts for animations and installed apps.
+- Added Homebridge UI settings, the plugin icon and English and French documentation.
+- Added unit tests, archive verification and npm beta and stable workflows.
+
+[GitHub releases](https://github.com/deadbone/homebridge-reachy-mini/releases) · [Changelog](https://github.com/deadbone/homebridge-reachy-mini/blob/main/CHANGELOG.md)
