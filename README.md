@@ -35,7 +35,7 @@ Open the plugin settings in Homebridge UI. Add a robot under **Robots**, set its
 | Lite with a shared network environment | `127.0.0.1`. Connect the Lite over USB to the machine that runs both Homebridge and the Reachy Mini daemon. |
 | Lite with Homebridge on another host, VM or isolated container | The local IP address of the computer connected to the Lite over USB. The daemon must listen on an address reachable from Homebridge. |
 
-For remote Lite setups, the daemon listens on loopback by default. Launch it on the USB host with `reachy-mini-daemon --fastapi-host 192.168.1.42`, replacing the example with the host's local IP address. Leave that machine and the daemon running for automations. Keep the daemon's API on your local network.
+When Homebridge runs in another network environment, find the local IP address of the computer connected to the Lite over USB. On that computer, run `reachy-mini-daemon --fastapi-host "<USB_HOST_LAN_IP>"`. Replace the entire placeholder, including the angle brackets, with the address you found. Enter that same address in Homebridge. Keep the computer and daemon running for automations.
 
 If the robot is unavailable, check `http://HOST:8000/api/daemon/status` from Homebridge's network environment. The daemon should return JSON including `type: "daemon_status"` and the motor mode. Verify the USB connection and power supply for Lite.
 
@@ -55,6 +55,8 @@ Add shortcuts for the moves you want from the [official move catalog](https://gi
 
 ### Example `config.json` platform
 
+Replace `<USB_HOST_LAN_IP>` with the actual local IP address of the computer connected to the Lite before saving the configuration.
+
 ```json
 {
   "platform": "ReachyMini",
@@ -72,7 +74,7 @@ Add shortcuts for the moves you want from the [official move catalog](https://gi
     {
       "id": "office",
       "name": "Office Reachy",
-      "host": "192.168.1.42"
+      "host": "<USB_HOST_LAN_IP>"
     }
   ]
 }

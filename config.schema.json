@@ -34,7 +34,7 @@
               "title": "Hostname or IP address",
               "type": "string",
               "minLength": 1,
-              "description": "For example reachy-mini.local, 192.168.1.42 or 127.0.0.1. Enter the port separately."
+              "description": "For Wireless, enter reachy-mini.local or the robot's local IP address. For Lite, enter the local IP address of the computer connected by USB. Use 127.0.0.1 if the Lite daemon and Homebridge share the same network environment. Enter the port separately."
             },
             "port": {
               "title": "API port",

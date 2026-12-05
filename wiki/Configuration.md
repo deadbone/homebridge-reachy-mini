@@ -12,7 +12,7 @@ In Homebridge UI, open the settings for **Reachy Mini** and add an entry under *
 | **Lite with Homebridge and the daemon in the same network environment** | `127.0.0.1`. The robot is connected by USB to the machine running the daemon. |
 | **Lite with Homebridge on another host, in a VM or in an isolated container** | The local IP address of the computer connected to the Lite over USB. Homebridge's network environment must be able to reach it. |
 
-The default port is `8000`. On Lite, the daemon binds to `127.0.0.1` by default. To reach it from another network environment, run `reachy-mini-daemon --fastapi-host 192.168.1.42`, replacing the example with the USB computer's local IP address. Keep that computer and daemon running for automations. [Official Reachy Mini quickstart](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
+The default port is `8000`. On Lite, the daemon binds to `127.0.0.1` by default. If Homebridge runs in another network environment, find the local IP address of the computer wired to the Lite over USB. On that computer, run `reachy-mini-daemon --fastapi-host "<USB_HOST_LAN_IP>"`. Replace the entire placeholder, including the angle brackets, with the address you found. Enter that same address in Homebridge. Keep the computer and daemon running for automations. [Official Reachy Mini quickstart](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
 
 ## Settings fields
 
@@ -26,7 +26,7 @@ The default port is `8000`. On Lite, the daemon binds to `127.0.0.1` by default.
 | **Installed app shortcuts** | `robots[].apps` | Optional shortcuts. Set the display name (`name`) and the exact installed app ID (`app`). |
 | **Awake state refresh interval (seconds)** | `pollInterval` | The refresh interval, from 5 to 300 seconds. The default is 5. |
 
-Place this example in the `platforms` array of `config.json` if you prefer editing JSON.
+Place this example in the `platforms` array of `config.json` if you prefer editing JSON. Replace `<USB_HOST_LAN_IP>` with the actual local IP address of the computer connected to the Lite before saving.
 
 ```json
 {
@@ -44,7 +44,7 @@ Place this example in the `platforms` array of `config.json` if you prefer editi
     {
       "id": "office",
       "name": "Office Reachy",
-      "host": "192.168.1.42",
+      "host": "<USB_HOST_LAN_IP>",
       "port": 8000
     }
   ]

@@ -35,7 +35,7 @@ Ouvre les réglages du plugin dans Homebridge UI. Ajoute un robot dans **Robots*
 | Lite sur le même environnement réseau | `127.0.0.1`. Branche le Lite en USB à la machine qui exécute à la fois Homebridge et le service Reachy Mini. |
 | Lite avec Homebridge sur un autre hôte, une VM ou un conteneur isolé | L’IP locale de l’ordinateur relié au Lite par USB. Le service doit écouter sur une adresse joignable depuis Homebridge. |
 
-Pour un Lite piloté à distance, le service écoute par défaut sur l’interface de boucle locale. Lance-le sur l’ordinateur USB avec `reachy-mini-daemon --fastapi-host 192.168.1.42`, en remplaçant l’adresse d’exemple par son IP locale. Cet ordinateur et le service doivent rester actifs pour les automatisations. Garde l’API du service sur ton réseau local.
+Lorsque Homebridge tourne dans un autre environnement réseau, relève l’IP locale de l’ordinateur relié au Lite en USB. Sur cet ordinateur, lance `reachy-mini-daemon --fastapi-host "<IP_LOCALE_ORDINATEUR_USB>"`. Remplace le marqueur entier, y compris les chevrons, par l’adresse relevée. Renseigne cette même adresse dans Homebridge. Garde l’ordinateur et le service actifs pour tes automatisations.
 
 Si le robot est indisponible, vérifie `http://HOTE:8000/api/daemon/status` depuis l’environnement réseau de Homebridge. Le service doit renvoyer du JSON avec `type: "daemon_status"` et l’état des moteurs. Sur le Lite, vérifie aussi la connexion USB et l’alimentation.
 
@@ -55,6 +55,8 @@ Choisis les animations dans le [catalogue officiel](https://github.com/pollen-ro
 
 ### Exemple de plateforme dans `config.json`
 
+Remplace `<IP_LOCALE_ORDINATEUR_USB>` par l’adresse locale réelle de l’ordinateur relié au Lite avant d’enregistrer la configuration.
+
 ```json
 {
   "platform": "ReachyMini",
@@ -72,7 +74,7 @@ Choisis les animations dans le [catalogue officiel](https://github.com/pollen-ro
     {
       "id": "bureau",
       "name": "Reachy du bureau",
-      "host": "192.168.1.42"
+      "host": "<IP_LOCALE_ORDINATEUR_USB>"
     }
   ]
 }

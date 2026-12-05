@@ -12,7 +12,7 @@ Dans Homebridge UI, ouvre les réglages de **Reachy Mini** et ajoute une entrée
 | **Lite avec Homebridge et le service Reachy dans le même environnement réseau** | `127.0.0.1`. Le robot est branché en USB à la machine qui exécute le service. |
 | **Lite avec Homebridge sur un autre hôte, dans une VM ou dans un conteneur isolé** | L’IP locale de l’ordinateur relié au Lite par USB. Elle doit être joignable depuis l’environnement de Homebridge. |
 
-Le port par défaut est `8000`. Sur le Lite, le service écoute par défaut sur `127.0.0.1`. Pour y accéder depuis un autre environnement réseau, lance le service avec `reachy-mini-daemon --fastapi-host 192.168.1.42`, en remplaçant l’adresse d’exemple par l’IP locale de l’ordinateur USB. Laisse l’ordinateur et le service actifs pour tes automatisations. [Guide officiel Reachy Mini](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
+Le port par défaut est `8000`. Sur le Lite, le service écoute par défaut sur `127.0.0.1`. Si Homebridge tourne dans un autre environnement réseau, relève l’IP locale de l’ordinateur relié au Lite en USB. Sur cet ordinateur, lance `reachy-mini-daemon --fastapi-host "<IP_LOCALE_ORDINATEUR_USB>"`. Remplace le marqueur entier, y compris les chevrons, par l’adresse relevée. Renseigne cette même adresse dans Homebridge. Laisse l’ordinateur et le service actifs pour tes automatisations. [Guide officiel Reachy Mini](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
 
 ## Champs du formulaire
 
@@ -26,7 +26,7 @@ Le port par défaut est `8000`. Sur le Lite, le service écoute par défaut sur 
 | **Installed app shortcuts** | `robots[].apps` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`) et l’identifiant exact de l’application installée (`app`). |
 | **Awake state refresh interval (seconds)** | `pollInterval` | Intervalle d’actualisation de l’état, de 5 à 300 secondes. La valeur par défaut est 5. |
 
-Voici un bloc à placer dans le tableau `platforms` de `config.json` si tu préfères configurer les robots en JSON.
+Voici un bloc à placer dans le tableau `platforms` de `config.json` si tu préfères configurer les robots en JSON. Remplace `<IP_LOCALE_ORDINATEUR_USB>` par l’adresse locale réelle de l’ordinateur relié au Lite avant d’enregistrer.
 
 ```json
 {
@@ -44,7 +44,7 @@ Voici un bloc à placer dans le tableau `platforms` de `config.json` si tu préf
     {
       "id": "bureau",
       "name": "Reachy du bureau",
-      "host": "192.168.1.42",
+      "host": "<IP_LOCALE_ORDINATEUR_USB>",
       "port": 8000
     }
   ]
