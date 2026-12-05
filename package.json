@@ -1,0 +1,57 @@
+{
+  "name": "homebridge-reachy-mini",
+  "displayName": "Reachy Mini",
+  "version": "0.1.0",
+  "description": "Control Reachy Mini Wireless and Lite from Apple Home through Homebridge.",
+  "license": "Apache-2.0",
+  "author": "Thierry Lubrez",
+  "homepage": "https://github.com/deadbone/homebridge-reachy-mini#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deadbone/homebridge-reachy-mini.git"
+  },
+  "bugs": {
+    "url": "https://github.com/deadbone/homebridge-reachy-mini/issues"
+  },
+  "keywords": [
+    "homebridge-plugin",
+    "homebridge",
+    "homekit",
+    "reachy-mini",
+    "robotics",
+    "supports-hap"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "config.schema.json",
+    "README.md",
+    "README.fr.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "assets/icon.png"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src test tools --max-warnings=0",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "prepack": "npm run build",
+    "verify:pack": "node tools/verify-pack.mjs",
+    "prepublishOnly": "npm run lint && npm test && npm run verify:pack"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.19.0",
+    "eslint": "^9.39.0",
+    "homebridge": "^2.5.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.64.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

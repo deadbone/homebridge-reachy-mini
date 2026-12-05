@@ -1,0 +1,125 @@
+import { libraries, record, type Shortcut } from './config.js';
+
+export interface RobotStatus {
+  awake: boolean;
+  model: string;
+  version?: string;
+}
+
+const statusPath = '/api/daemon/status';
+const lockPath = '/api/daemon/robot-app-lock-status';
+const runningMovesPath = '/api/move/running';
+
+export class ReachyClient {
+  private readonly shutdown = new AbortController();
+  private commandInProgress = false;
+
+  constructor(private readonly origin: string, private readonly transport: typeof fetch = fetch) {}
+
+  close(): void {
+    this.shutdown.abort();
+  }
+
+  async readStatus(): Promise<RobotStatus> {
+    return this.fetchStatus();
+  }
+
+  async setAwake(awake: boolean): Promise<void> {
+    await this.command(async signal => {
+      const status = await this.fetchStatus(signal);
+      if (status.awake === awake) {
+        return;
+      }
+      await this.requireIdle(signal);
+      await this.sendMove(awake ? '/api/move/play/wake_up' : '/api/move/play/goto_sleep', signal);
+    });
+  }
+
+  async runShortcut(shortcut: Shortcut): Promise<void> {
+    await this.command(async signal => {
+      if (shortcut.kind === 'app') {
+        await this.requireIdle(signal);
+        // The daemon checks the managed slot atomically, including WebRTC sessions.
+        await this.request('POST', `/api/apps/start-app/${encodeURIComponent(shortcut.app)}/no-evict`, signal);
+        return;
+      }
+      if (!(await this.fetchStatus(signal)).awake) {
+        throw new Error('Wake the robot before playing an animation.');
+      }
+      await this.requireIdle(signal);
+      const dataset = libraries[shortcut.library];
+      await this.sendMove(`/api/move/play/recorded-move-dataset/${dataset}/${encodeURIComponent(shortcut.move)}`, signal);
+    });
+  }
+
+  private async fetchStatus(signal?: AbortSignal): Promise<RobotStatus> {
+    const data = record(await this.request('GET', statusPath, signal));
+    const backend = record(data?.backend_status);
+    const mode = backend?.motor_control_mode;
+    if (data?.type !== 'daemon_status' || data.state !== 'running' || backend?.ready === false || backend?.error) {
+      throw new Error('The Reachy Mini daemon or robot hardware is unavailable.');
+    }
+    if (mode !== 'enabled' && mode !== 'disabled' && mode !== 'gravity_compensation') {
+      throw new Error('The daemon did not report a valid motor state.');
+    }
+    const model = data.wireless_version === true ? 'Reachy Mini Wireless' : data.wireless_version === false ? 'Reachy Mini Lite' : 'Reachy Mini';
+    return { awake: mode !== 'disabled', model, version: typeof data.version === 'string' ? data.version : undefined };
+  }
+
+  private async command(action: (signal: AbortSignal) => Promise<void>): Promise<void> {
+    if (this.commandInProgress) {
+      throw new Error('A Homebridge command is already in progress for this robot.');
+    }
+    this.commandInProgress = true;
+    try {
+      await action(AbortSignal.timeout(7_500));
+    } finally {
+      this.commandInProgress = false;
+    }
+  }
+
+  private async requireIdle(signal: AbortSignal): Promise<void> {
+    const [lock, moves] = await Promise.all([
+      this.request('GET', lockPath, signal),
+      this.request('GET', runningMovesPath, signal),
+    ]);
+    if (record(lock)?.state !== 'free') {
+      throw new Error('The robot is busy or its app slot is unavailable.');
+    }
+    if (!Array.isArray(moves) || moves.length > 0) {
+      throw new Error('The robot is moving or its movement state is unavailable.');
+    }
+  }
+
+  private async sendMove(path: string, signal: AbortSignal): Promise<void> {
+    const data = record(await this.request('POST', path, signal));
+    if (typeof data?.uuid !== 'string' || !data.uuid) {
+      throw new Error('The daemon did not acknowledge the movement.');
+    }
+  }
+
+  private async request(method: 'GET' | 'POST', path: string, signal?: AbortSignal): Promise<unknown> {
+    const signals = [this.shutdown.signal, AbortSignal.timeout(method === 'GET' ? 3_000 : 6_000)];
+    if (signal) {
+      signals.push(signal);
+    }
+    try {
+      const response = await this.transport(new URL(path, this.origin), {
+        method,
+        headers: { Accept: 'application/json' },
+        redirect: 'error',
+        signal: AbortSignal.any(signals),
+      });
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new Error(`HTTP ${response.status}`);
+      }
+      if (response.status === 204) {
+        return undefined;
+      }
+      return await response.json();
+    } catch (error) {
+      throw new Error(`${method} ${path} failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    }
+  }
+}

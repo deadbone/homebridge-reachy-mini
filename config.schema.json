@@ -1,0 +1,98 @@
+{
+  "pluginAlias": "ReachyMini",
+  "pluginType": "platform",
+  "singular": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Platform name",
+        "type": "string",
+        "default": "Reachy Mini"
+      },
+      "robots": {
+        "title": "Robots",
+        "description": "Add a Wireless robot by its hostname or IP address. For Lite, enter the address of the computer connected to it by USB.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "name", "host"],
+          "properties": {
+            "id": {
+              "title": "Robot ID",
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+              "description": "Unique configuration ID, for example reachy-living-room. Keep it when changing the name or address to preserve Apple Home automations."
+            },
+            "name": {
+              "title": "Awake switch name",
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the wake/sleep switch in Apple Home."
+            },
+            "host": {
+              "title": "Hostname or IP address",
+              "type": "string",
+              "minLength": 1,
+              "description": "For example reachy-mini.local, 192.168.1.42 or 127.0.0.1. Enter the port separately."
+            },
+            "port": {
+              "title": "API port",
+              "type": "integer",
+              "default": 8000,
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "moves": {
+              "title": "Animation shortcuts",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "move"],
+                "properties": {
+                  "name": { "title": "Switch name in Apple Home", "type": "string", "minLength": 1 },
+                  "library": {
+                    "title": "Official move library",
+                    "type": "string",
+                    "enum": ["emotions", "dances"],
+                    "default": "emotions"
+                  },
+                  "move": {
+                    "title": "Animation ID",
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+                    "description": "The move ID in the selected library, for example welcoming1."
+                  }
+                }
+              }
+            },
+            "apps": {
+              "title": "Installed app shortcuts",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "app"],
+                "properties": {
+                  "name": { "title": "Switch name in Apple Home", "type": "string", "minLength": 1 },
+                  "app": {
+                    "title": "Installed app ID",
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+                    "description": "The internal ID reported by the Reachy Mini daemon."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "pollInterval": {
+        "title": "Awake state refresh interval (seconds)",
+        "type": "integer",
+        "default": 5,
+        "minimum": 5,
+        "maximum": 300
+      }
+    }
+  }
+}

@@ -1,0 +1,153 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  beta:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    concurrency:
+      group: publish-beta-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install --global npm@11
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Set beta version
+        id: beta-version
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          NEXT=$(node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); console.log(`${major}.${minor}.${patch + 1}`)' "$VERSION")
+          BETA="$NEXT-beta.pr.$PR_NUMBER.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          npm version "$BETA" --no-git-tag-version
+          echo "version=$BETA" >> "$GITHUB_OUTPUT"
+      - run: npm run verify:pack
+      - run: npm publish --tag beta
+      - name: Create GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.beta-version.outputs.version }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: >-
+          gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION"
+          --prerelease --notes "Beta build for pull request #$PR_NUMBER."
+
+  stable:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.action == 'closed' &&
+        github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    concurrency:
+      group: publish-stable
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install --global npm@11
+      - name: Prepare release version
+        id: release
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ "$GITHUB_EVENT_NAME" = 'pull_request' ]; then
+            PREPARED=$(git log -1 --first-parent --format='%H' --grep="^chore: release v.* (PR #${PR_NUMBER})$")
+            if [ -n "$PREPARED" ]; then
+              git checkout --detach "$PREPARED"
+            else
+              npm version patch -m "chore: release v%s (PR #${PR_NUMBER})"
+            fi
+          fi
+          VERSION=$(node -p 'require("./package.json").version')
+          TAG="v$VERSION"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Stable releases require a stable package version.' >&2
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = 'push' ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package version $VERSION." >&2
+            exit 1
+          fi
+          if git rev-parse --quiet --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-list -n 1 "$TAG")" != "$(git rev-parse HEAD)" ]; then
+              echo "Tag $TAG points to a different commit." >&2
+              exit 1
+            fi
+          else
+            git tag -a "$TAG" -m "$TAG"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run verify:pack
+      - name: Push release ref
+        if: github.event_name != 'push'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = 'pull_request' ] && git symbolic-ref -q HEAD >/dev/null; then
+            git push --atomic origin HEAD:main "refs/tags/v$VERSION"
+          else
+            git push origin "refs/tags/v$VERSION"
+          fi
+      - name: Publish stable
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if npm view "homebridge-reachy-mini@$VERSION" version > /dev/null 2> npm-view-error.log; then
+            echo "Version $VERSION is already on npm."
+          elif grep -q 'E404' npm-view-error.log; then
+            rm npm-view-error.log
+            npm publish --tag latest
+          else
+            cat npm-view-error.log >&2
+            exit 1
+          fi
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --generate-notes --latest
+          fi
