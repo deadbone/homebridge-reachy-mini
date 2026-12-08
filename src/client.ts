@@ -13,6 +13,7 @@ const runningMovesPath = '/api/move/running';
 export class ReachyClient {
   private readonly shutdown = new AbortController();
   private commandInProgress = false;
+  private wakeMovementPending = false;
 
   constructor(private readonly origin: string, private readonly transport: typeof fetch = fetch) {}
 
@@ -27,11 +28,19 @@ export class ReachyClient {
   async setAwake(awake: boolean): Promise<void> {
     await this.command(async signal => {
       const status = await this.fetchStatus(signal);
-      if (status.awake === awake) {
+      if (status.awake === awake && !(awake && this.wakeMovementPending)) {
+        this.wakeMovementPending = false;
         return;
       }
       await this.requireIdle(signal);
+      if (awake && !status.awake) {
+        // The firmware's REST wake route plays the trajectory with the current motor mode.
+        // Keep wake retryable if activation succeeds but the trajectory cannot be dispatched.
+        this.wakeMovementPending = true;
+        await this.request('POST', '/api/motors/set_mode/enabled', signal);
+      }
       await this.sendMove(awake ? '/api/move/play/wake_up' : '/api/move/play/goto_sleep', signal);
+      this.wakeMovementPending = false;
     });
   }
 

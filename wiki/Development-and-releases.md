@@ -31,6 +31,10 @@ The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 
 
 ## Release history
 
+### 0.1.1
+
+- The plugin enables the motors before requesting the wake movement. If the daemon rejects the movement after activation, the wake command can be retried from Apple Home.
+
 ### 0.1.0
 
 - Added support for Reachy Mini Wireless and USB-connected Lite.

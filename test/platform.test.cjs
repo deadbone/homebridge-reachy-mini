@@ -69,8 +69,11 @@ test('two robots are independent and cached accessories retain their UUID when r
         return Response.json({ state: 'free' });
       case '/api/move/running':
         return Response.json([]);
-      case '/api/move/play/wake_up':
+      case '/api/motors/set_mode/enabled':
         state.set(url.hostname, 'enabled');
+        return Response.json({ status: 'motors changed to enabled mode' });
+      case '/api/move/play/wake_up':
+        assert.equal(state.get(url.hostname), 'enabled');
         return Response.json({ uuid: 'wake-id' });
       default:
         return new Response(null, { status: 404 });
@@ -86,7 +89,10 @@ test('two robots are independent and cached accessories retain their UUID when r
   await studioOn.handleSetRequest(true);
   assert.equal(await studioOn.handleGetRequest(), true);
   assert.equal(await deskOn.handleGetRequest(), false);
-  assert.deepEqual(requests.filter(request => request.includes('POST')), ['127.0.0.1 POST /api/move/play/wake_up']);
+  assert.deepEqual(requests.filter(request => request.includes('POST')), [
+    '127.0.0.1 POST /api/motors/set_mode/enabled',
+    '127.0.0.1 POST /api/move/play/wake_up',
+  ]);
   api.emit('shutdown');
   api.removeAllListeners();
 

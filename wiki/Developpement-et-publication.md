@@ -31,6 +31,10 @@ Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et 
 
 ## Historique
 
+### 0.1.1
+
+- Le plugin réactive les moteurs avant de demander le mouvement de réveil. Si le service refuse ce mouvement après l’activation, tu peux réessayer depuis Maison.
+
 ### 0.1.0
 
 - Prise en charge de Reachy Mini Wireless et du Lite relié en USB.

@@ -6,13 +6,14 @@ const { ReachyClient } = require('../dist/client.js');
 const STATUS = '/api/daemon/status';
 const LOCK = '/api/daemon/robot-app-lock-status';
 const RUNNING = '/api/move/running';
+const ENABLE = '/api/motors/set_mode/enabled';
 const WAKE = '/api/move/play/wake_up';
 const SLEEP = '/api/move/play/goto_sleep';
 const MOVE = '/api/move/play/recorded-move-dataset/pollen-robotics/reachy-mini-emotions-library/welcoming1';
 const APP = '/api/apps/start-app/conversation/no-evict';
 
 function daemon(initial = {}) {
-  const state = { mode: 'disabled', wireless: true, lock: 'free', moves: [], ...initial };
+  const state = { mode: 'disabled', wireless: true, lock: 'free', moves: [], enableStatus: 200, wakeStatus: 200, wakeMoves: 0, ...initial };
   const calls = [];
   const client = new ReachyClient('http://reachy-mini.local:8000', async (url, options) => {
     calls.push(`${options.method} ${url.pathname}`);
@@ -29,8 +30,20 @@ function daemon(initial = {}) {
         return Response.json({ state: state.lock });
       case RUNNING:
         return Response.json(state.moves);
-      case WAKE:
+      case ENABLE:
+        if (state.enableStatus !== 200) {
+          return new Response(null, { status: state.enableStatus });
+        }
         state.mode = 'enabled';
+        return Response.json({ status: 'motors changed to enabled mode' });
+      case WAKE:
+        if (state.wakeStatus !== 200) {
+          return new Response(null, { status: state.wakeStatus });
+        }
+        // The real wake endpoint schedules a movement but does not enable the motors.
+        if (state.mode === 'enabled') {
+          state.wakeMoves += 1;
+        }
         return Response.json({ uuid: 'wake-id' });
       case SLEEP:
         state.mode = 'disabled';
@@ -53,15 +66,34 @@ test('reads awake state and hardware model for Wireless and Lite', async () => {
   assert.deepEqual(await lite.client.readStatus(), { awake: true, model: 'Reachy Mini Lite', version: '1.12.0' });
 });
 
-test('uses the official wake and sleep moves and skips a redundant write', async () => {
-  const { client, calls } = daemon();
+test('enables the motors before waking, then uses the sleep move to release them', async () => {
+  const { client, calls, state } = daemon();
   await client.setAwake(false);
   assert.deepEqual(calls, [`GET ${STATUS}`]);
   await client.setAwake(true);
   assert.equal((await client.readStatus()).awake, true);
+  assert.equal(state.wakeMoves, 1);
+  await client.setAwake(true);
   await client.setAwake(false);
   assert.equal((await client.readStatus()).awake, false);
-  assert.deepEqual(calls.filter(call => call.startsWith('POST')), [`POST ${WAKE}`, `POST ${SLEEP}`]);
+  assert.deepEqual(calls.filter(call => call.startsWith('POST')), [`POST ${ENABLE}`, `POST ${WAKE}`, `POST ${SLEEP}`]);
+});
+
+test('does not request a wake movement when motor activation fails', async () => {
+  const { client, calls, state } = daemon({ enableStatus: 409 });
+  await assert.rejects(client.setAwake(true), /HTTP 409/);
+  assert.equal(state.mode, 'disabled');
+  assert.deepEqual(calls.filter(call => call.startsWith('POST')), [`POST ${ENABLE}`]);
+});
+
+test('can retry a failed wake movement after the motors were activated', async () => {
+  const { client, calls, state } = daemon({ wakeStatus: 503 });
+  await assert.rejects(client.setAwake(true), /HTTP 503/);
+  assert.equal(state.mode, 'enabled');
+  state.wakeStatus = 200;
+  await client.setAwake(true);
+  assert.equal(state.wakeMoves, 1);
+  assert.deepEqual(calls.filter(call => call.startsWith('POST')), [`POST ${ENABLE}`, `POST ${WAKE}`, `POST ${WAKE}`]);
 });
 
 test('keeps ongoing apps, remote sessions and trajectories in control', async () => {
