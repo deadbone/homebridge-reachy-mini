@@ -49,12 +49,21 @@ Clique sur **Tester et réveiller** sous les réglages du robot dans Homebridge 
 | --- | --- |
 | **Interrupteur de réveil** | Activé, il demande le mouvement officiel de réveil. Désactivé, il demande la mise en veille et reste éteint pendant que le service termine le mouvement et confirme l’état des moteurs. Hors transition, la compensation de gravité compte comme éveillé. |
 | **Mode silencieux** | Active l’option pour chaque robot qui doit disposer de cet interrupteur. Il coupe le haut-parleur et rétablit le volume précédent à la désactivation si le haut-parleur est toujours coupé. Le service doit exposer l’API de volume. |
+| **Caméra** | Active-la par robot pour obtenir une vignette et le direct quand Reachy est éveillé. Associe la caméra séparément dans Maison. |
 | **Raccourci d’animation** | À l’activation, joue l’animation choisie dans la bibliothèque officielle d’émotions ou de danses si le robot est éveillé et libre. L’interrupteur se réinitialise après l’envoi de la commande. |
 | **Raccourci d’application** | À l’activation, demande le lancement de l’application installée si le robot est libre. L’interrupteur se réinitialise après l’envoi de la commande. La gestion de l’application se fait dans Reachy Mini Control. |
 
 Le plugin vérifie que le robot est libre et que la file des mouvements REST est vide avant un mouvement ou un lancement d’application. Si Reachy bouge déjà ou qu’une application ou session distante l’utilise, attends qu’il soit libre. Le lancement d’application utilise la route qui conserve les sessions en cours. Si la mise en veille reste sans confirmation, l’interrupteur reprend l’état des moteurs et Homebridge affiche un avertissement dans le journal.
 
 Choisis les animations dans le [catalogue officiel](https://github.com/pollen-robotics/reachy_mini_homeassistant#move-catalog-reference). Pour une application, installe-la dans Reachy Mini Control et utilise le `name` exact renvoyé par `GET /api/apps/list-available/installed`. Tu peux, par exemple, ajouter un salut à une scène de retour à la maison ou mettre Reachy en veille dans la scène « Bonne nuit ».
+
+### Configurer la caméra
+
+1. Rends FFmpeg disponible sur l’hôte Homebridge, avec la prise en charge de `libx264` et de SRTP. Le plugin utilise `ffmpeg` dans le `PATH` par défaut. Renseigne **Chemin de FFmpeg** si Homebridge a besoin du chemin complet de l’exécutable.
+2. Coche **Activer la caméra dans Maison** pour le robot, enregistre et redémarre Homebridge. Homebridge doit joindre le port de signalisation WebRTC `8443` à la même adresse que le service Reachy. Pour un Lite, c’est l’adresse de l’ordinateur relié en USB.
+3. Dans Maison, ajoute l’accessoire **`<Nom du robot> Camera`** avec le code d’association de la caméra indiqué dans le journal Homebridge. Réveille le robot pour afficher la vignette et le direct.
+
+[Architecture vidéo Reachy Mini](https://huggingface.co/docs/reachy_mini/SDK/media-architecture)
 
 ### Exemple de plateforme dans `config.json`
 

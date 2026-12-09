@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-beta.2
+
+- Add an optional HomeKit camera per robot, with JPEG previews and live video while Reachy is awake. The camera reads the robot's local WebRTC stream and uses FFmpeg on the Homebridge host.
+
 ## 0.1.3-beta.1
 
 - Place the test button below each robot's settings and use the regular wake command when the robot is asleep.

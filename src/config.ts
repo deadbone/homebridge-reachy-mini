@@ -17,6 +17,7 @@ export interface RobotConfig {
   name: string;
   origin: string;
   silentMode: boolean;
+  camera: boolean;
   shortcuts: Shortcut[];
 }
 
@@ -125,7 +126,8 @@ export function parseConfig(raw: unknown, warn: (message: string) => void): { ro
     }
     ids.add(id);
     origins.add(origin);
-    robots.push({ id, name, origin, silentMode: robot.silentMode === true, shortcuts: parseShortcuts(robot, message => warn(`${name}: ${message}`)) });
+    robots.push({ id, name, origin, silentMode: robot.silentMode === true, camera: robot.camera === true,
+      shortcuts: parseShortcuts(robot, message => warn(`${name}: ${message}`)) });
   }
   return { robots, pollInterval };
 }

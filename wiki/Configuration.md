@@ -25,9 +25,11 @@ The default port is `8000`. On Lite, the daemon binds to `127.0.0.1` by default.
 | **Hostname or IP address** | `robots[].host` | Hostname or IP address, without `http://`. |
 | **API port** | `robots[].port` | Daemon port, `8000` by default. |
 | **Enable Silent Mode switch** | `robots[].silentMode` | Adds a switch that mutes the speaker and restores the previous volume. Off by default. |
+| **Enable camera in Apple Home** | `robots[].camera` | Enables JPEG previews and live video while Reachy is awake. Off by default. |
 | **Animation shortcuts** | `robots[].moves` | Optional shortcuts. Set the display name (`name`), the move ID (`move`) and the `emotions` or `dances` library (`library`, default `emotions`). |
 | **Installed app shortcuts** | `robots[].apps` | Optional shortcuts. Set the display name (`name`) and the exact installed app ID (`app`). |
 | **Awake state refresh interval (seconds)** | `pollInterval` | The refresh interval, from 5 to 300 seconds. The default is 5. |
+| **FFmpeg path** | `ffmpegPath` | Optional path to FFmpeg on the Homebridge host. The default is `ffmpeg` on `PATH`. |
 
 Place this example in the `platforms` array of `config.json` if you prefer editing JSON. Replace `<USB_HOST_LAN_IP>` with the actual local IP address of the computer connected to the Lite before saving.
 

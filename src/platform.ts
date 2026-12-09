@@ -1,11 +1,13 @@
 import type { API, Characteristic, DynamicPlatformPlugin, Logging, PlatformAccessory, PlatformConfig, Service } from 'homebridge' with { 'resolution-mode': 'import' };
 import { ReachyClient, type RobotStatus } from './client.js';
 import { parseConfig, PLATFORM_NAME, PLUGIN_NAME, shortcutId, type RobotConfig, type Shortcut } from './config.js';
+import { ReachyCamera } from './camera.js';
 
 class RobotAccessories {
   private readonly client: ReachyClient;
   private readonly power: Characteristic;
   private readonly infos: Service[];
+  private readonly camera?: ReachyCamera;
   private readonly pendingResets = new Map<Characteristic, NodeJS.Timeout>();
   private pollTimer?: NodeJS.Timeout;
   private followUp?: NodeJS.Timeout;
@@ -20,6 +22,7 @@ class RobotAccessories {
     accessory: PlatformAccessory,
     shortcuts: Array<{ accessory: PlatformAccessory; shortcut: Shortcut }>,
     silentAccessory?: PlatformAccessory,
+    cameraConfig?: { accessory: PlatformAccessory; ffmpeg: string },
   ) {
     this.client = new ReachyClient(robot.origin);
     const { AccessoryInformation, Switch } = api.hap.Service;
@@ -28,6 +31,11 @@ class RobotAccessories {
     if (silentAccessory) {
       accessories.push(silentAccessory);
       this.configureSilentMode(silentAccessory);
+    }
+    if (cameraConfig) {
+      this.camera = new ReachyCamera(api, log, this.client, robot.name, robot.origin, cameraConfig.ffmpeg);
+      cameraConfig.accessory.configureController(this.camera.controller);
+      accessories.push(cameraConfig.accessory);
     }
     this.infos = accessories.map(item => item.getService(AccessoryInformation)!);
     const powerService = accessory.getService(Switch) ?? accessory.addService(Switch, robot.name);
@@ -81,6 +89,7 @@ class RobotAccessories {
       clearTimeout(timer);
     }
     this.pendingResets.clear();
+    this.camera?.close();
     this.client.close();
   }
 
@@ -159,6 +168,7 @@ class RobotAccessories {
         if (!this.closed) {
           const { FirmwareRevision, Model } = this.api.hap.Characteristic;
           this.power.updateValue(status.awake);
+          if (!status.awake) this.camera?.stop();
           if (status.sleepConfirmation === 'pending' && !this.followUp) {
             this.scheduleStatusCheck();
           } else if (status.sleepConfirmation === 'unconfirmed') {
@@ -184,6 +194,7 @@ class RobotAccessories {
             this.lastError = message;
           }
           this.power.updateValue(this.unavailable());
+          this.camera?.stop();
         }
         throw error;
       }).finally(() => {
@@ -240,15 +251,18 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
     const active = new Set<string>();
     const created: PlatformAccessory[] = [];
     const restored: PlatformAccessory[] = [];
+    const external: PlatformAccessory[] = [];
+    const ffmpeg = typeof config.ffmpegPath === 'string' && config.ffmpegPath.trim() ? config.ffmpegPath.trim() : 'ffmpeg';
     const { AccessoryInformation } = this.api.hap.Service;
     const { Name, Manufacturer, SerialNumber } = this.api.hap.Characteristic;
 
-    const useAccessory = (id: string, key: string, label: string): PlatformAccessory => {
+    const useAccessory = (id: string, key: string, label: string, camera = false): PlatformAccessory => {
       const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${id}:${key}`);
-      const existing = this.cached.get(uuid);
-      const accessory = existing ?? new this.api.platformAccessory(label, uuid, this.api.hap.Categories.SWITCH);
+      const existing = camera ? undefined : this.cached.get(uuid);
+      const category = camera ? this.api.hap.Categories.IP_CAMERA : this.api.hap.Categories.SWITCH;
+      const accessory = existing ?? new this.api.platformAccessory(label, uuid, category);
       active.add(uuid);
-      (existing ? restored : created).push(accessory);
+      (camera ? external : existing ? restored : created).push(accessory);
       if (typeof accessory.updateDisplayName === 'function') {
         accessory.updateDisplayName(label);
       } else {
@@ -266,7 +280,8 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
         accessory: useAccessory(robot.id, shortcutId(shortcut), shortcut.label),
       }));
       const silentAccessory = robot.silentMode ? useAccessory(robot.id, 'silent', `${robot.name} Silent Mode`) : undefined;
-      this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts, silentAccessory));
+      const cameraConfig = robot.camera ? { accessory: useAccessory(robot.id, 'camera', `${robot.name} Camera`, true), ffmpeg } : undefined;
+      this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts, silentAccessory, cameraConfig));
     }
     const removed = [...this.cached.values()].filter(accessory => !active.has(accessory.UUID));
     if (removed.length > 0) {
@@ -277,6 +292,9 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
     }
     if (restored.length > 0) {
       this.api.updatePlatformAccessories(restored);
+    }
+    if (external.length > 0) {
+      this.api.publishExternalAccessories(PLUGIN_NAME, external);
     }
     for (const controller of this.controllers) {
       controller.start(pollInterval);

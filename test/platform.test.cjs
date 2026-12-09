@@ -12,6 +12,7 @@ async function mockHomebridge() {
   const hap = await import('@homebridge/hap-nodejs');
   const api = new EventEmitter();
   const accessories = new Map();
+  const external = new Map();
   const log = { info() {}, warn() {}, error() {} };
   Object.assign(api, {
     hap,
@@ -35,8 +36,12 @@ async function mockHomebridge() {
         assert.equal(accessories.get(item.UUID), item);
       }
     },
+    publishExternalAccessories(packageName, items) {
+      assert.equal(packageName, 'homebridge-reachy-mini');
+      for (const item of items) external.set(item.UUID, item);
+    },
   });
-  return { api, hap, log, accessories };
+  return { api, hap, log, accessories, external };
 }
 
 test('registers a dynamic platform and makes no requests when unconfigured', async t => {
@@ -232,4 +237,22 @@ test('Silent Mode restores the saved speaker volume after restart and respects a
   await mode.handleSetRequest(false);
   assert.equal(volume, 41);
   assert.deepEqual(writes, [0, 73, 0]);
+});
+
+test('only enabled cameras are published as separate HomeKit accessories', async t => {
+  const { api, hap, accessories, external, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.pathname, '/api/daemon/status');
+    assert.equal(options.method, 'GET');
+    return Response.json({ type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: 'disabled' } });
+  });
+  new ReachyMiniPlatform(log, { robots: [wireless, { ...lite, camera: true }] }, api);
+  api.emit('didFinishLaunching');
+  assert.equal(accessories.size, 2);
+  const [camera] = [...external.values()];
+  assert.equal(external.size, 1);
+  assert.equal(camera.displayName, 'Studio Reachy Camera');
+  assert.ok(camera.getService(hap.Service.CameraRTPStreamManagement));
+  assert.equal(fetch.mock.callCount(), 2);
 });

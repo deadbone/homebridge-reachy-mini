@@ -50,6 +50,12 @@
               "default": false,
               "description": "Mute the speaker from Apple Home and restore its previous volume when switched off. Requires the speaker volume API."
             },
+            "camera": {
+              "title": "Enable camera in Apple Home",
+              "type": "boolean",
+              "default": false,
+              "description": "Show a snapshot and live video while the robot is awake. Requires FFmpeg on the Homebridge host."
+            },
             "moves": {
               "title": "Animation shortcuts",
               "type": "array",
@@ -92,6 +98,11 @@
             }
           }
         }
+      },
+      "ffmpegPath": {
+        "title": "FFmpeg path",
+        "type": "string",
+        "description": "Optional path to the FFmpeg executable on the Homebridge host. Defaults to ffmpeg on PATH."
       },
       "pollInterval": {
         "title": "Awake state refresh interval (seconds)",

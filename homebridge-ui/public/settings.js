@@ -13,10 +13,13 @@ const translations = {
     name: 'Nom de la plateforme', pollInterval: 'Intervalle d’actualisation (secondes)',
     id: 'Identifiant du robot', robotName: 'Nom de l’interrupteur dans Maison', host: 'Nom d’hôte ou adresse IP',
     port: 'Port de l’API', silentMode: 'Afficher l’interrupteur de mode silencieux dans Maison',
+    camera: 'Activer la caméra dans Maison', ffmpegPath: 'Chemin de FFmpeg',
     idHelp: 'Conserve cet identifiant si tu changes le nom ou l’adresse du robot.',
     robotNameHelp: 'Nom affiché pour l’interrupteur de réveil et de veille.',
     hostHelp: 'Wireless : adresse du robot. Lite : adresse de l’ordinateur relié en USB.',
     silentModeHelp: 'Coupe le haut-parleur et permet de rétablir son volume précédent.',
+    cameraHelp: 'Vignette et direct quand le robot est éveillé. Nécessite FFmpeg sur l’hôte Homebridge.',
+    ffmpegPathHelp: 'Facultatif. Indique le chemin de FFmpeg si Homebridge ne le trouve pas automatiquement.',
     moves: 'Raccourcis d’animation', apps: 'Raccourcis d’application',
     shortcutName: 'Nom du raccourci dans Maison', library: 'Bibliothèque', move: 'Identifiant de l’animation',
     app: 'Identifiant de l’application installée',
@@ -175,6 +178,7 @@ async function openSettings() {
     form.replaceChildren();
     addField(form, config, schema, 'name');
     addField(form, config, schema, 'pollInterval');
+    addField(form, config, schema, 'ffmpegPath');
     for (const [index, robot] of robots.entries()) {
       const card = document.createElement('fieldset');
       card.className = 'border rounded p-3 my-3';
@@ -187,6 +191,7 @@ async function openSettings() {
       const host = addField(card, robot, robotSchema, 'host');
       const port = addField(card, robot, robotSchema, 'port');
       addField(card, robot, robotSchema, 'silentMode');
+      addField(card, robot, robotSchema, 'camera');
       card.append(renderShortcuts(robot, 'moves'), renderShortcuts(robot, 'apps'));
 
       const result = document.createElement('p');

@@ -6,6 +6,7 @@
 | --- | --- |
 | **Awake switch** | Turn it on to request the wake movement, or off to request sleep. The switch stays off while the motion completes. It returns to the reported motor state if the daemon cannot confirm sleep. |
 | **Silent Mode** | Enable the switch per robot in the plugin settings. It mutes the speaker and restores its previous volume if the speaker is still muted when the switch is turned off. This requires the daemon's speaker volume API. |
+| **Camera** | Enable it per robot. Add the separate camera accessory in Apple Home using the setup code in the Homebridge log. Previews and live video are available while Reachy is awake. [Camera setup](https://github.com/deadbone/homebridge-reachy-mini#camera-setup) |
 | **Animation shortcut** | Turn it on to play the selected move while Reachy is awake and idle. The switch returns to Off after dispatch. |
 | **App shortcut** | Turn it on to start the installed app while the robot is idle. The switch returns to Off after dispatch. Stop the app in Reachy Mini Control. |
 

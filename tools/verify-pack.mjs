@@ -10,6 +10,8 @@ const required = [
   'dist/platform.js',
   'dist/config.js',
   'dist/client.js',
+  'dist/camera.js',
+  'dist/video.js',
   'config.schema.json',
   'homebridge-ui/server.js',
   'homebridge-ui/public/index.html',

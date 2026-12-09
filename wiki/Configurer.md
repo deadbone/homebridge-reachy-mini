@@ -25,9 +25,11 @@ Le port par défaut est `8000`. Sur le Lite, le service écoute par défaut sur 
 | **Hostname or IP address** | `robots[].host` | Nom d’hôte ou adresse IP, sans `http://`. |
 | **API port** | `robots[].port` | Port du service, `8000` par défaut. |
 | **Enable Silent Mode switch** | `robots[].silentMode` | Ajoute un interrupteur qui coupe le haut-parleur et rétablit le volume précédent. Désactivé par défaut. |
+| **Activer la caméra dans Maison** | `robots[].camera` | Active la vignette et la vidéo en direct lorsque Reachy est éveillé. Désactivée par défaut. |
 | **Animation shortcuts** | `robots[].moves` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`), l’identifiant du mouvement (`move`) et la bibliothèque `emotions` ou `dances` (`library`, `emotions` par défaut). |
 | **Installed app shortcuts** | `robots[].apps` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`) et l’identifiant exact de l’application installée (`app`). |
 | **Awake state refresh interval (seconds)** | `pollInterval` | Intervalle d’actualisation de l’état, de 5 à 300 secondes. La valeur par défaut est 5. |
+| **Chemin de FFmpeg** | `ffmpegPath` | Chemin facultatif de FFmpeg sur l’hôte Homebridge. La valeur par défaut est `ffmpeg` dans le `PATH`. |
 
 Voici un bloc à placer dans le tableau `platforms` de `config.json` si tu préfères configurer les robots en JSON. Remplace `<IP_LOCALE_ORDINATEUR_USB>` par l’adresse locale réelle de l’ordinateur relié au Lite avant d’enregistrer.
 

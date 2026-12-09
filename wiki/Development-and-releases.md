@@ -32,6 +32,10 @@ The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 
 
 ## Release history
 
+### 0.1.3-beta.2
+
+- Added an optional camera per robot in Apple Home, with JPEG previews and live video while Reachy is awake.
+
 ### 0.1.3-beta.1
 
 - Moved the test button below each robot's settings and added wake-up to the test for sleeping robots.
