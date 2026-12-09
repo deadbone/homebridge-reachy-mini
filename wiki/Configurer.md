@@ -4,7 +4,7 @@
 
 Dans Homebridge UI, ouvre les réglages de **Reachy Mini** et ajoute une entrée sous **Robots**. Une même plateforme peut contenir plusieurs robots. Après une modification, enregistre les réglages et redémarre Homebridge.
 
-Clique sur **Tester la connexion** pour afficher le modèle détecté, la version du service et l’état du robot, ou une erreur du serveur Homebridge UI. Tu peux tester une adresse avant d’enregistrer.
+Clique sur **Tester et réveiller** sous les réglages du robot pour vérifier l’adresse et demander le réveil si le robot est en veille. Tu peux faire le test avant d’enregistrer. Il affiche le modèle, la version du service et l’état des moteurs, ou une erreur.
 
 ## Adresse de connexion
 

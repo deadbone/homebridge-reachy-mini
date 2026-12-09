@@ -13,4 +13,8 @@ export default [
     files: ['tools/**/*.mjs'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
   },
+  {
+    files: ['homebridge-ui/public/settings.js'],
+    languageOptions: { globals: { window: 'readonly', document: 'readonly', navigator: 'readonly', structuredClone: 'readonly' } },
+  },
 ];

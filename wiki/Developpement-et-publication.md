@@ -32,6 +32,10 @@ Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et 
 
 ## Historique
 
+### 0.1.3-beta.1
+
+- Le bouton de test se trouve sous les réglages de chaque robot et demande son réveil s’il est en veille.
+
 ### 0.1.3-beta.0
 
 - L’interrupteur reste éteint pendant que Reachy termine sa mise en veille.

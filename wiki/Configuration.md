@@ -4,7 +4,7 @@
 
 In Homebridge UI, open the settings for **Reachy Mini** and add an entry under **Robots**. One platform can contain multiple robots. After editing the settings, save and restart Homebridge.
 
-Select **Test connection** for a robot to see the detected model, daemon version and wake state, or an error from the Homebridge UI server. You can test an address before saving it.
+Select **Test and wake** below a robot's settings to check the address and request wake-up if the robot is asleep. You can run the test before saving. It reports the model, daemon version and motor state or an error.
 
 ## Connection address
 

@@ -13,6 +13,7 @@ const required = [
   'config.schema.json',
   'homebridge-ui/server.js',
   'homebridge-ui/public/index.html',
+  'homebridge-ui/public/settings.js',
   'README.md',
   'README.fr.md',
   'CHANGELOG.md',

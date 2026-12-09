@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-beta.1
+
+- Place the test button below each robot's settings and use the regular wake command when the robot is asleep.
+
 ## 0.1.3-beta.0
 
 - Keep the Awake switch off while the robot finishes going to sleep. Report the daemon's state if sleep cannot be confirmed.

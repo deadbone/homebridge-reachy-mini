@@ -39,7 +39,7 @@ When Homebridge runs in another network environment, find the local IP address o
 
 If the robot is unavailable, check `http://HOST:8000/api/daemon/status` from Homebridge's network environment. The daemon should return JSON including `type: "daemon_status"` and the motor mode. Verify the USB connection and power supply for Lite.
 
-Use **Test connection** in Homebridge UI to check the address before saving. It queries the daemon from the Homebridge UI server and reports the detected model, daemon version and wake state or a connection error.
+Use **Test and wake** below the robot's settings in Homebridge UI to check the address and send a wake command if the robot is asleep. You can run the test before saving. It reports the detected model, daemon version and motor state or an error.
 
 [Reachy Mini quickstart](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart) · [Reachy Mini REST API](https://huggingface.co/docs/reachy_mini/en/API/rest-api)
 

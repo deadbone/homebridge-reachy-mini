@@ -32,6 +32,10 @@ The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 
 
 ## Release history
 
+### 0.1.3-beta.1
+
+- Moved the test button below each robot's settings and added wake-up to the test for sleeping robots.
+
 ### 0.1.3-beta.0
 
 - The Awake switch stays off while Reachy finishes going to sleep.

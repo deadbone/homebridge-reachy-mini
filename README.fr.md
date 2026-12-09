@@ -39,7 +39,7 @@ Lorsque Homebridge tourne dans un autre environnement réseau, relève l’IP lo
 
 Si le robot est indisponible, vérifie `http://HOTE:8000/api/daemon/status` depuis l’environnement réseau de Homebridge. Le service doit renvoyer du JSON avec `type: "daemon_status"` et l’état des moteurs. Sur le Lite, vérifie aussi la connexion USB et l’alimentation.
 
-Clique sur **Tester la connexion** dans Homebridge UI pour vérifier l’adresse avant d’enregistrer. Le serveur de Homebridge UI interroge le service Reachy et affiche le modèle, la version et l’état du robot ou l’erreur de connexion.
+Clique sur **Tester et réveiller** sous les réglages du robot dans Homebridge UI pour vérifier l’adresse et envoyer une commande de réveil si le robot est en veille. Le test fonctionne avant l’enregistrement. Il affiche le modèle, la version du service et l’état des moteurs, ou une erreur.
 
 [Guide de démarrage Reachy Mini](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart) · [API REST Reachy Mini](https://huggingface.co/docs/reachy_mini/en/API/rest-api)
 
