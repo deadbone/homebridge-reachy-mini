@@ -13,17 +13,17 @@ Pilote Reachy Mini Wireless et Lite dans l’app Maison via Homebridge. Un inter
 - **Node.js** accepte `^22.12.0 || ^24.0.0 || ^26.0.0`.
 - **Service Reachy Mini** capable de fournir l’état des moteurs, l’occupation du robot et les routes de mouvement. Pour les raccourcis d’applications, utilise une version qui propose aussi la route de lancement `/no-evict`. La page `/docs` du service liste les routes disponibles sur ta version.
 
-Le plugin envoie ses requêtes aux services Reachy configurés sur ton réseau local. Il fonctionne sans compte en ligne, sans télémétrie et sans dépendance npm à l’exécution.
+Le plugin envoie ses requêtes aux services Reachy configurés sur ton réseau local. Il fonctionne sans compte en ligne et sans télémétrie.
 
 ## Installation
 
-Après la première publication npm, recherche `homebridge-reachy-mini` dans **Homebridge UI → Plugins**, installe-le, puis redémarre Homebridge. Tu peux aussi passer par npm.
+Pour installer la bêta, exécute la commande suivante sur l’hôte Homebridge, puis redémarre Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@latest
+npm install -g homebridge-reachy-mini@beta
 ```
 
-Pour essayer le code avant la première publication, clone ce dépôt, puis exécute `npm ci` et `npm pack`. Installe le fichier `.tgz` obtenu sur l’hôte Homebridge comme paquet npm local, par exemple `npm install -g ./homebridge-reachy-mini-0.1.0.tgz`.
+Pour installer depuis le code source, clone ce dépôt, puis exécute `npm ci` et `npm pack`. Installe le fichier `.tgz` obtenu sur l’hôte Homebridge comme paquet npm local en utilisant le nom du fichier généré.
 
 ## Configuration d’un robot
 
@@ -39,17 +39,20 @@ Lorsque Homebridge tourne dans un autre environnement réseau, relève l’IP lo
 
 Si le robot est indisponible, vérifie `http://HOTE:8000/api/daemon/status` depuis l’environnement réseau de Homebridge. Le service doit renvoyer du JSON avec `type: "daemon_status"` et l’état des moteurs. Sur le Lite, vérifie aussi la connexion USB et l’alimentation.
 
+Clique sur **Tester la connexion** dans Homebridge UI pour vérifier l’adresse avant d’enregistrer. Le serveur de Homebridge UI interroge le service Reachy et affiche le modèle, la version et l’état du robot ou l’erreur de connexion.
+
 [Guide de démarrage Reachy Mini](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart) · [API REST Reachy Mini](https://huggingface.co/docs/reachy_mini/en/API/rest-api)
 
 ### Accessoires dans Maison
 
 | Accessoire | Comportement |
 | --- | --- |
-| **Interrupteur de réveil** | Activé, il demande le mouvement officiel de réveil. Désactivé, il demande la mise en veille. L’interrupteur reflète l’état réel des moteurs lors de l’actualisation. Le mode de compensation de gravité compte comme éveillé. En veille, le service reste joignable tant que le robot ou l’ordinateur USB est alimenté. |
+| **Interrupteur de réveil** | Activé, il demande le mouvement officiel de réveil. Désactivé, il demande la mise en veille et reste éteint pendant que le service termine le mouvement et confirme l’état des moteurs. Hors transition, la compensation de gravité compte comme éveillé. |
+| **Mode silencieux** | Active l’option pour chaque robot qui doit disposer de cet interrupteur. Il coupe le haut-parleur et rétablit le volume précédent à la désactivation si le haut-parleur est toujours coupé. Le service doit exposer l’API de volume. |
 | **Raccourci d’animation** | À l’activation, joue l’animation choisie dans la bibliothèque officielle d’émotions ou de danses si le robot est éveillé et libre. L’interrupteur se réinitialise après l’envoi de la commande. |
 | **Raccourci d’application** | À l’activation, demande le lancement de l’application installée si le robot est libre. L’interrupteur se réinitialise après l’envoi de la commande. La gestion de l’application se fait dans Reachy Mini Control. |
 
-Le plugin vérifie que le robot est libre et que la file des mouvements REST est vide avant d’envoyer une commande. Si Reachy bouge déjà ou qu’une application ou session distante l’utilise, attends qu’il soit libre. Le lancement d’application utilise la route qui conserve les sessions en cours. Quand le service accepte une animation, il la planifie. L’interrupteur de réveil se resynchronise sur l’état renvoyé ensuite par le service.
+Le plugin vérifie que le robot est libre et que la file des mouvements REST est vide avant un mouvement ou un lancement d’application. Si Reachy bouge déjà ou qu’une application ou session distante l’utilise, attends qu’il soit libre. Le lancement d’application utilise la route qui conserve les sessions en cours. Si la mise en veille reste sans confirmation, l’interrupteur reprend l’état des moteurs et Homebridge affiche un avertissement dans le journal.
 
 Choisis les animations dans le [catalogue officiel](https://github.com/pollen-robotics/reachy_mini_homeassistant#move-catalog-reference). Pour une application, installe-la dans Reachy Mini Control et utilise le `name` exact renvoyé par `GET /api/apps/list-available/installed`. Tu peux, par exemple, ajouter un salut à une scène de retour à la maison ou mettre Reachy en veille dans la scène « Bonne nuit ».
 
@@ -68,6 +71,7 @@ Remplace `<IP_LOCALE_ORDINATEUR_USB>` par l’adresse locale réelle de l’ordi
       "name": "Reachy du salon",
       "host": "reachy-mini.local",
       "port": 8000,
+      "silentMode": true,
       "moves": [{ "name": "Reachy dit bonjour", "library": "emotions", "move": "welcoming1" }],
       "apps": [{ "name": "Parler à Reachy", "app": "reachy_mini_conversation_app" }]
     },
@@ -80,7 +84,7 @@ Remplace `<IP_LOCALE_ORDINATEUR_USB>` par l’adresse locale réelle de l’ordi
 }
 ```
 
-`pollInterval` est facultatif et accepte une valeur de 5 à 300 secondes. `moves` et `apps` sont facultatifs. Conserve l’`id` de chaque robot et l’identifiant cible de chaque raccourci lorsque tu modifies un nom ou une adresse afin de préserver les accessoires existants dans Maison.
+`pollInterval` est facultatif et accepte une valeur de 5 à 300 secondes. `moves`, `apps` et `silentMode` sont facultatifs. Conserve l’`id` de chaque robot et l’identifiant cible de chaque raccourci lorsque tu modifies un nom ou une adresse afin de préserver les accessoires existants dans Maison.
 
 ## Développement et publication
 
@@ -91,9 +95,9 @@ npm test
 npm run verify:pack
 ```
 
-[L’intégration continue](.github/workflows/ci.yml) exécute ces vérifications sur Node.js 22, 24 et 26. Le [workflow de publication](.github/workflows/publish.yml) utilise npm Trusted Publishing. Les pull requests internes publient sous `beta`. Fusionner une pull request interne dans `main` incrémente la version corrective et publie sous `latest`. Un tag stable correspondant à `package.json` ou le lancement manuel du workflow depuis `main` peuvent aussi publier cette version. Chaque publication a une version GitHub correspondante, marquée comme préversion pour les bêtas.
+[L’intégration continue](.github/workflows/ci.yml) exécute ces vérifications sur Node.js 22, 24 et 26. Pour publier une bêta avec un numéro précis, ouvre **Actions → Publish to npm → Run workflow**, sélectionne `beta` et saisis une version comme `0.1.3-beta.0`. Les pull requests internes publient aussi sous `beta`. La fusion d’une pull request interne dans `main` publie sous `latest`. Un tag stable correspondant ou un lancement manuel explicite avec `stable` depuis `main` publie la version de `package.json`. [Workflow de publication](.github/workflows/publish.yml)
 
-Pour la première publication npm, connecte-toi avec `npm login`, lance les vérifications ci-dessus, puis publie la version initiale avec `npm publish --tag latest`. Configure ensuite GitHub Actions comme [éditeur de confiance npm](https://docs.npmjs.com/trusted-publishers/) pour `deadbone/homebridge-reachy-mini`, avec le workflow `publish.yml` et l’autorisation de publier. Si nécessaire, exécute le workflow manuellement sur `main` pour créer le tag et la version GitHub correspondants.
+La publication depuis GitHub Actions utilise [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) pour `deadbone/homebridge-reachy-mini` et `publish.yml`. Les changements par version figurent dans le [changelog](CHANGELOG.md).
 
 La [vérification Homebridge](https://github.com/homebridge/plugins#plugin-verification) est attribuée par l’équipe Homebridge. L’icône de la tuile dans Homebridge UI est gérée dans le catalogue du même projet. Le [PNG de 512 × 512](assets/icon.png) est inclus dans le paquet et prêt pour cette soumission.
 

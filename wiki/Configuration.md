@@ -4,6 +4,8 @@
 
 In Homebridge UI, open the settings for **Reachy Mini** and add an entry under **Robots**. One platform can contain multiple robots. After editing the settings, save and restart Homebridge.
 
+Select **Test connection** for a robot to see the detected model, daemon version and wake state, or an error from the Homebridge UI server. You can test an address before saving it.
+
 ## Connection address
 
 | Setup | Reachy Mini daemon address to enter |
@@ -22,6 +24,7 @@ The default port is `8000`. On Lite, the daemon binds to `127.0.0.1` by default.
 | **Awake switch name** | `robots[].name` | The name of its wake/sleep switch in Apple Home. |
 | **Hostname or IP address** | `robots[].host` | Hostname or IP address, without `http://`. |
 | **API port** | `robots[].port` | Daemon port, `8000` by default. |
+| **Enable Silent Mode switch** | `robots[].silentMode` | Adds a switch that mutes the speaker and restores the previous volume. Off by default. |
 | **Animation shortcuts** | `robots[].moves` | Optional shortcuts. Set the display name (`name`), the move ID (`move`) and the `emotions` or `dances` library (`library`, default `emotions`). |
 | **Installed app shortcuts** | `robots[].apps` | Optional shortcuts. Set the display name (`name`) and the exact installed app ID (`app`). |
 | **Awake state refresh interval (seconds)** | `pollInterval` | The refresh interval, from 5 to 300 seconds. The default is 5. |

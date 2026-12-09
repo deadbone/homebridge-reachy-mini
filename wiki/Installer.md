@@ -10,10 +10,10 @@
 
 ## Depuis Homebridge UI ou npm
 
-Lorsque le paquet est publié sur npm, ouvre **Plugins** dans Homebridge UI, recherche `homebridge-reachy-mini`, installe-le et redémarre Homebridge. La commande équivalente sur l’hôte Homebridge est la suivante.
+Pour installer la bêta, exécute la commande suivante sur l’hôte Homebridge, puis redémarre Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@latest
+npm install -g homebridge-reachy-mini@beta
 ```
 
 ## Depuis le code source

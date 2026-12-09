@@ -10,10 +10,10 @@
 
 ## From Homebridge UI or npm
 
-Once the package is published on npm, open **Plugins** in Homebridge UI, search for `homebridge-reachy-mini`, install it and restart Homebridge. The equivalent command on the Homebridge host is below.
+To install the beta channel, run this command on the Homebridge host and then restart Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@latest
+npm install -g homebridge-reachy-mini@beta
 ```
 
 ## From source

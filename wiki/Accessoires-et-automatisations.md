@@ -4,7 +4,8 @@
 
 | Accessoire | Action dans Maison |
 | --- | --- |
-| **Interrupteur de réveil** | Active-le pour demander le mouvement de réveil, désactive-le pour demander la mise en veille. L’état affiché suit l’état des moteurs. Les moteurs actifs et la compensation de gravité comptent comme éveillés. |
+| **Interrupteur de réveil** | Active-le pour demander le mouvement de réveil, désactive-le pour demander la mise en veille. Il reste éteint pendant le mouvement et reprend l’état des moteurs si le service ne confirme pas la mise en veille. |
+| **Mode silencieux** | Active l’option par robot dans les réglages du plugin. L’interrupteur coupe le haut-parleur et rétablit le volume précédent si le haut-parleur est toujours coupé à la désactivation. Le service doit exposer l’API de volume. |
 | **Raccourci d’animation** | Active-le pour jouer le mouvement choisi si Reachy est éveillé et libre. L’interrupteur revient à l’arrêt après l’envoi de la commande. |
 | **Raccourci d’application** | Active-le pour lancer l’application installée si le robot est libre. L’interrupteur revient à l’arrêt après l’envoi de la commande. Pour arrêter l’application, utilise Reachy Mini Control. |
 

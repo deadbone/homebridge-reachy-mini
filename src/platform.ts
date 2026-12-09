@@ -19,11 +19,17 @@ class RobotAccessories {
     private readonly robot: RobotConfig,
     accessory: PlatformAccessory,
     shortcuts: Array<{ accessory: PlatformAccessory; shortcut: Shortcut }>,
+    silentAccessory?: PlatformAccessory,
   ) {
     this.client = new ReachyClient(robot.origin);
     const { AccessoryInformation, Switch } = api.hap.Service;
     const { Name, On } = api.hap.Characteristic;
-    this.infos = [accessory, ...shortcuts.map(entry => entry.accessory)].map(item => item.getService(AccessoryInformation)!);
+    const accessories = [accessory, ...shortcuts.map(entry => entry.accessory)];
+    if (silentAccessory) {
+      accessories.push(silentAccessory);
+      this.configureSilentMode(silentAccessory);
+    }
+    this.infos = accessories.map(item => item.getService(AccessoryInformation)!);
     const powerService = accessory.getService(Switch) ?? accessory.addService(Switch, robot.name);
     powerService.setCharacteristic(Name, robot.name);
     this.power = powerService.getCharacteristic(On)
@@ -84,10 +90,61 @@ class RobotAccessories {
     trigger.updateValue(false);
   }
 
+  private configureSilentMode(accessory: PlatformAccessory): void {
+    const { Switch } = this.api.hap.Service;
+    const { Name, On } = this.api.hap.Characteristic;
+    const service = accessory.getService(Switch) ?? accessory.addService(Switch, accessory.displayName);
+    service.setCharacteristic(Name, accessory.displayName);
+    let writing = Promise.resolve();
+    service.getCharacteristic(On)
+      .onGet(() => this.homeKit('Read silent mode', async () => {
+        await writing;
+        return this.previousVolume(accessory) !== undefined && await this.client.readVolume() === 0;
+      }))
+      .onSet(value => this.homeKit('Set silent mode', () => {
+        const update = writing.then(() => this.setSilentMode(accessory, value === true || value === 1));
+        writing = update.catch(() => undefined);
+        return update;
+      }));
+  }
+
+  private previousVolume(accessory: PlatformAccessory): number | undefined {
+    const volume: unknown = accessory.context.previousSpeakerVolume;
+    return typeof volume === 'number' && Number.isInteger(volume) && volume >= 0 && volume <= 100 ? volume : undefined;
+  }
+
+  private async setSilentMode(accessory: PlatformAccessory, enabled: boolean): Promise<void> {
+    const previous = this.previousVolume(accessory);
+    if (!enabled && previous === undefined) {
+      return;
+    }
+    const volume = await this.client.readVolume();
+    if (enabled) {
+      if (volume !== 0 || previous === undefined) {
+        // Save before sending the write so a lost response or restart cannot lose the previous volume.
+        accessory.context.previousSpeakerVolume = volume;
+        this.api.updatePlatformAccessories([accessory]);
+      }
+      if (volume !== 0) {
+        await this.client.setVolume(0);
+      }
+    } else {
+      if (volume === 0 && previous !== undefined && previous !== 0) {
+        await this.client.setVolume(previous);
+      }
+      // Respect any nonzero volume set outside Homebridge while this switch was on.
+      delete accessory.context.previousSpeakerVolume;
+      this.api.updatePlatformAccessories([accessory]);
+    }
+  }
+
   private scheduleStatusCheck(): void {
     if (!this.closed) {
       clearTimeout(this.followUp);
-      this.followUp = setTimeout(() => this.poll(), 2_000);
+      this.followUp = setTimeout(() => {
+        this.followUp = undefined;
+        this.poll();
+      }, 2_000);
     }
   }
 
@@ -102,6 +159,11 @@ class RobotAccessories {
         if (!this.closed) {
           const { FirmwareRevision, Model } = this.api.hap.Characteristic;
           this.power.updateValue(status.awake);
+          if (status.sleepConfirmation === 'pending' && !this.followUp) {
+            this.scheduleStatusCheck();
+          } else if (status.sleepConfirmation === 'unconfirmed') {
+            this.log.warn(`${this.robot.name}: The daemon still reports active motors after the sleep command.`);
+          }
           for (const info of this.infos) {
             info.updateCharacteristic(Model, status.model);
             if (status.version) {
@@ -203,7 +265,8 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
         shortcut,
         accessory: useAccessory(robot.id, shortcutId(shortcut), shortcut.label),
       }));
-      this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts));
+      const silentAccessory = robot.silentMode ? useAccessory(robot.id, 'silent', `${robot.name} Silent Mode`) : undefined;
+      this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts, silentAccessory));
     }
     const removed = [...this.cached.values()].filter(accessory => !active.has(accessory.UUID));
     if (removed.length > 0) {

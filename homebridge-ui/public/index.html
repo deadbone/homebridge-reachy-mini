@@ -1,0 +1,69 @@
+<div id="reachy-connection-tests" class="mb-3"></div>
+<script>
+  (async () => {
+    const ui = window.homebridge;
+    const container = document.getElementById('reachy-connection-tests');
+    const language = typeof ui.i18nCurrentLang === 'function'
+      ? await ui.i18nCurrentLang().catch(() => navigator.language)
+      : navigator.language;
+    const french = language?.toLowerCase().startsWith('fr');
+    const text = french ? {
+      setup: 'Renseigne l’adresse d’un robot ci-dessous pour tester la connexion.',
+      test: 'Tester la connexion', testing: 'Test en cours…',
+      connected: 'Connecté', failed: 'Connexion impossible',
+      awake: 'éveillé', asleep: 'en veille', version: 'service',
+    } : {
+      setup: 'Enter a robot address below to test the connection.',
+      test: 'Test connection', testing: 'Testing…',
+      connected: 'Connected', failed: 'Connection failed',
+      awake: 'awake', asleep: 'asleep', version: 'daemon',
+    };
+
+    function render(config) {
+      const robots = (Array.isArray(config) ? config[0]?.robots : config?.robots) ?? [];
+      container.replaceChildren();
+      if (!Array.isArray(robots) || !robots.some(robot => robot?.host?.trim?.())) {
+        container.textContent = text.setup;
+        return;
+      }
+      for (const robot of robots) {
+        if (!robot?.host?.trim?.()) {
+          continue;
+        }
+        const row = document.createElement('div');
+        row.className = 'mb-2';
+        const button = document.createElement('button');
+        button.className = 'btn btn-outline-primary btn-sm';
+        button.type = 'button';
+        button.textContent = `${text.test} · ${robot.name || robot.host}`;
+        const result = document.createElement('div');
+        result.setAttribute('role', 'status');
+        result.className = 'small mt-1';
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          result.textContent = text.testing;
+          try {
+            const status = await ui.request('/test-connection', { host: robot.host, port: robot.port });
+            const version = status.version ? ` · ${text.version} ${status.version}` : '';
+            const state = status.awake ? text.awake : text.asleep;
+            result.textContent = `${text.connected} · ${status.model}${version} · ${state}`;
+          } catch (error) {
+            result.textContent = `${text.failed} · ${error.message}`;
+          } finally {
+            button.disabled = false;
+          }
+        });
+        row.append(button, result);
+        container.append(row);
+      }
+    }
+
+    ui.showSchemaForm();
+    ui.addEventListener('configChanged', event => render(event.data));
+    try {
+      render(await ui.getPluginConfig());
+    } catch (error) {
+      container.textContent = `${text.failed} · ${error.message}`;
+    }
+  })();
+</script>

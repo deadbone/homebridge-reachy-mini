@@ -4,16 +4,19 @@ export interface RobotStatus {
   awake: boolean;
   model: string;
   version?: string;
+  sleepConfirmation?: 'pending' | 'unconfirmed';
 }
 
 const statusPath = '/api/daemon/status';
 const lockPath = '/api/daemon/robot-app-lock-status';
 const runningMovesPath = '/api/move/running';
+const sleepConfirmationTimeout = 10_000;
 
 export class ReachyClient {
   private readonly shutdown = new AbortController();
   private commandInProgress = false;
   private wakeMovementPending = false;
+  private sleepDeadline?: number;
 
   constructor(private readonly origin: string, private readonly transport: typeof fetch = fetch) {}
 
@@ -22,12 +25,36 @@ export class ReachyClient {
   }
 
   async readStatus(): Promise<RobotStatus> {
-    return this.fetchStatus();
+    const status = await this.fetchStatus();
+    const sleepConfirmation = this.sleepConfirmation(status);
+    return sleepConfirmation ? { ...status, awake: sleepConfirmation === 'unconfirmed', sleepConfirmation } : status;
+  }
+
+  async readVolume(): Promise<number> {
+    const response = record(await this.request('GET', '/api/volume/current'));
+    const volume = response?.volume;
+    if (typeof volume !== 'number' || !Number.isInteger(volume) || volume < 0 || volume > 100) {
+      throw new Error('The Reachy Mini did not report a valid speaker volume.');
+    }
+    return volume;
+  }
+
+  async setVolume(volume: number): Promise<void> {
+    const response = record(await this.request('POST', '/api/volume/set', undefined, { volume }));
+    if (response?.volume !== volume) {
+      throw new Error('The Reachy Mini did not confirm the speaker volume.');
+    }
   }
 
   async setAwake(awake: boolean): Promise<void> {
     await this.command(async signal => {
       const status = await this.fetchStatus(signal);
+      if (this.sleepConfirmation(status) === 'pending') {
+        if (awake) {
+          throw new Error('Wait for the Reachy Mini to finish going to sleep before waking it.');
+        }
+        return;
+      }
       if (status.awake === awake && !(awake && this.wakeMovementPending)) {
         this.wakeMovementPending = false;
         return;
@@ -41,6 +68,10 @@ export class ReachyClient {
       }
       await this.sendMove(awake ? '/api/move/play/wake_up' : '/api/move/play/goto_sleep', signal);
       this.wakeMovementPending = false;
+      if (!awake) {
+        // The daemon acknowledges the trajectory before it disables the motors.
+        this.sleepDeadline = Date.now() + sleepConfirmationTimeout;
+      }
     });
   }
 
@@ -75,6 +106,17 @@ export class ReachyClient {
     return { awake: mode !== 'disabled', model, version: typeof data.version === 'string' ? data.version : undefined };
   }
 
+  private sleepConfirmation(status: RobotStatus): RobotStatus['sleepConfirmation'] {
+    if (this.sleepDeadline === undefined) {
+      return;
+    }
+    if (status.awake && Date.now() < this.sleepDeadline) {
+      return 'pending';
+    }
+    this.sleepDeadline = undefined;
+    return status.awake ? 'unconfirmed' : undefined;
+  }
+
   private async command(action: (signal: AbortSignal) => Promise<void>): Promise<void> {
     if (this.commandInProgress) {
       throw new Error('A Homebridge command is already in progress for this robot.');
@@ -107,7 +149,7 @@ export class ReachyClient {
     }
   }
 
-  private async request(method: 'GET' | 'POST', path: string, signal?: AbortSignal): Promise<unknown> {
+  private async request(method: 'GET' | 'POST', path: string, signal?: AbortSignal, body?: { volume: number }): Promise<unknown> {
     const signals = [this.shutdown.signal, AbortSignal.timeout(method === 'GET' ? 3_000 : 6_000)];
     if (signal) {
       signals.push(signal);
@@ -115,7 +157,8 @@ export class ReachyClient {
     try {
       const response = await this.transport(new URL(path, this.origin), {
         method,
-        headers: { Accept: 'application/json' },
+        headers: body ? { Accept: 'application/json', 'Content-Type': 'application/json' } : { Accept: 'application/json' },
+        body: body && JSON.stringify(body),
         redirect: 'error',
         signal: AbortSignal.any(signals),
       });
@@ -128,7 +171,9 @@ export class ReachyClient {
       }
       return await response.json();
     } catch (error) {
-      throw new Error(`${method} ${path} failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      const cause = error instanceof Error ? error.cause : undefined;
+      const detail = cause instanceof Error && cause.message ? ` (${cause.message})` : '';
+      throw new Error(`${method} ${path} failed: ${error instanceof Error ? error.message : String(error)}${detail}`, { cause: error });
     }
   }
 }

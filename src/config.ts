@@ -16,6 +16,7 @@ export interface RobotConfig {
   id: string;
   name: string;
   origin: string;
+  silentMode: boolean;
   shortcuts: Shortcut[];
 }
 
@@ -31,6 +32,21 @@ export function record(value: unknown): Record<string, unknown> | undefined {
 
 function nonEmpty(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
+}
+
+export function robotOrigin(hostValue: unknown, portValue: unknown): string | undefined {
+  const host = nonEmpty(hostValue).replace(/^\[([a-fA-F0-9:]+)\]$/u, '$1');
+  const port = portValue ?? 8000;
+  const version = isIP(host);
+  const validHost = version !== 0 || (hostname.test(host) && !/^\d+$/u.test(host));
+  if (!validHost || typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65_535) {
+    return;
+  }
+  try {
+    return new URL(`http://${version === 6 ? `[${host}]` : host.toLowerCase()}:${port}`).origin;
+  } catch {
+    return;
+  }
 }
 
 export function shortcutId(shortcut: Shortcut): string {
@@ -98,29 +114,18 @@ export function parseConfig(raw: unknown, warn: (message: string) => void): { ro
     const robot = record(rawRobot);
     const id = nonEmpty(robot?.id);
     const name = nonEmpty(robot?.name);
-    const host = nonEmpty(robot?.host).replace(/^\[([a-fA-F0-9:]+)\]$/u, '$1');
-    const port = robot?.port ?? 8000;
-    const version = isIP(host);
-    const validHost = version !== 0 || (hostname.test(host) && !/^\d+$/u.test(host));
-    if (!robot || !identifier.test(id) || !name || !validHost || typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65_535) {
+    const origin = robotOrigin(robot?.host, robot?.port);
+    if (!robot || !identifier.test(id) || !name || !origin) {
       warn(`Robot ${index + 1} needs a unique ID, name, hostname or IP address, and a valid port.`);
       continue;
     }
-    const origin = `http://${version === 6 ? `[${host}]` : host.toLowerCase()}:${port}`;
-    let normalizedOrigin: string;
-    try {
-      normalizedOrigin = new URL(origin).origin;
-    } catch {
-      warn(`Robot ${id} has an invalid hostname or IP address.`);
-      continue;
-    }
-    if (ids.has(id) || origins.has(normalizedOrigin)) {
+    if (ids.has(id) || origins.has(origin)) {
       warn(`Robot ${id} has a duplicate ID or address; keeping the first entry.`);
       continue;
     }
     ids.add(id);
-    origins.add(normalizedOrigin);
-    robots.push({ id, name, origin: normalizedOrigin, shortcuts: parseShortcuts(robot, message => warn(`${name}: ${message}`)) });
+    origins.add(origin);
+    robots.push({ id, name, origin, silentMode: robot.silentMode === true, shortcuts: parseShortcuts(robot, message => warn(`${name}: ${message}`)) });
   }
   return { robots, pollInterval };
 }

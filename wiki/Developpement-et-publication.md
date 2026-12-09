@@ -18,10 +18,11 @@ Les tests utilisent des robots simulés et les caractéristiques HomeKit. La vé
 | Déclencheur | Résultat |
 | --- | --- |
 | Ouverture ou mise à jour d’une pull request interne prête à relire | Version de test publiée sous le tag npm `beta`, avec une préversion GitHub. |
+| Lancement manuel de **Publish to npm** avec `beta` et un numéro précis comme `0.1.3-beta.0` | Publication de cette version sous le tag npm `beta` et création d’une préversion GitHub. |
 | Fusion d’une pull request interne dans `main` | Incrément de la version corrective et publication sous le tag npm `latest`, avec un tag `vX.Y.Z` et une version GitHub. |
-| Tag stable ou exécution manuelle depuis `main` | Publication de la version stable déclarée dans `package.json`. Un tag stable doit correspondre à cette version. |
+| Tag stable ou lancement manuel explicite avec `stable` depuis `main` | Publication de la version stable déclarée dans `package.json`. Un tag stable doit correspondre à cette version. |
 
-La première publication s’effectue depuis le projet après les vérifications, avec `npm login` puis `npm publish --tag latest`. Configure ensuite GitHub Actions comme éditeur de confiance npm pour le dépôt `deadbone/homebridge-reachy-mini` et le fichier de workflow `publish.yml`. Une exécution manuelle sur `main` peut créer le tag et la version GitHub correspondants si la version existe déjà sur npm. [Workflow de publication](https://github.com/deadbone/homebridge-reachy-mini/blob/main/.github/workflows/publish.yml) · [Publication de confiance npm](https://docs.npmjs.com/trusted-publishers/)
+La publication utilise GitHub Actions comme éditeur de confiance npm pour le dépôt `deadbone/homebridge-reachy-mini` et le fichier `publish.yml`. [Workflow de publication](https://github.com/deadbone/homebridge-reachy-mini/blob/main/.github/workflows/publish.yml) · [Publication de confiance npm](https://docs.npmjs.com/trusted-publishers/)
 
 Après publication, Homebridge UI propose les mises à jour dans l’onglet **Plugins**. En ligne de commande, utilise `npm install -g homebridge-reachy-mini@latest` pour la stable ou `npm install -g homebridge-reachy-mini@beta` pour la bêta, puis redémarre Homebridge.
 
@@ -30,6 +31,13 @@ Après publication, Homebridge UI propose les mises à jour dans l’onglet **Pl
 Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et une icône de 512 × 512 pixels. La vérification et l’affichage de l’icône sur la tuile du catalogue sont gérés par l’équipe Homebridge. Le code est sous licence Apache 2.0. [Procédure Homebridge](https://github.com/homebridge/plugins#plugin-verification) · [Licence](https://github.com/deadbone/homebridge-reachy-mini/blob/main/LICENSE)
 
 ## Historique
+
+### 0.1.3-beta.0
+
+- L’interrupteur reste éteint pendant que Reachy termine sa mise en veille.
+- Homebridge UI peut tester la connexion de chaque robot avant enregistrement.
+- Le mode silencieux facultatif coupe le haut-parleur et rétablit son volume précédent.
+- GitHub Actions peut publier une bêta avec un numéro précis lors d’un lancement manuel.
 
 ### 0.1.1
 

@@ -4,6 +4,8 @@
 
 Dans Homebridge UI, ouvre les réglages de **Reachy Mini** et ajoute une entrée sous **Robots**. Une même plateforme peut contenir plusieurs robots. Après une modification, enregistre les réglages et redémarre Homebridge.
 
+Clique sur **Tester la connexion** pour afficher le modèle détecté, la version du service et l’état du robot, ou une erreur du serveur Homebridge UI. Tu peux tester une adresse avant d’enregistrer.
+
 ## Adresse de connexion
 
 | Installation | Adresse du service Reachy Mini à saisir |
@@ -22,6 +24,7 @@ Le port par défaut est `8000`. Sur le Lite, le service écoute par défaut sur 
 | **Awake switch name** | `robots[].name` | Nom de l’interrupteur de réveil affiché dans Maison. |
 | **Hostname or IP address** | `robots[].host` | Nom d’hôte ou adresse IP, sans `http://`. |
 | **API port** | `robots[].port` | Port du service, `8000` par défaut. |
+| **Enable Silent Mode switch** | `robots[].silentMode` | Ajoute un interrupteur qui coupe le haut-parleur et rétablit le volume précédent. Désactivé par défaut. |
 | **Animation shortcuts** | `robots[].moves` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`), l’identifiant du mouvement (`move`) et la bibliothèque `emotions` ou `dances` (`library`, `emotions` par défaut). |
 | **Installed app shortcuts** | `robots[].apps` | Raccourcis facultatifs. Renseigne le nom à afficher (`name`) et l’identifiant exact de l’application installée (`app`). |
 | **Awake state refresh interval (seconds)** | `pollInterval` | Intervalle d’actualisation de l’état, de 5 à 300 secondes. La valeur par défaut est 5. |

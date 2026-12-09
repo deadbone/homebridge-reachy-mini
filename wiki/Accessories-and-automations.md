@@ -4,7 +4,8 @@
 
 | Accessory | Action in Apple Home |
 | --- | --- |
-| **Awake switch** | Turn it on to request the wake movement, or off to request sleep. The switch follows the actual motor state. Enabled motors and gravity compensation count as awake. |
+| **Awake switch** | Turn it on to request the wake movement, or off to request sleep. The switch stays off while the motion completes. It returns to the reported motor state if the daemon cannot confirm sleep. |
+| **Silent Mode** | Enable the switch per robot in the plugin settings. It mutes the speaker and restores its previous volume if the speaker is still muted when the switch is turned off. This requires the daemon's speaker volume API. |
 | **Animation shortcut** | Turn it on to play the selected move while Reachy is awake and idle. The switch returns to Off after dispatch. |
 | **App shortcut** | Turn it on to start the installed app while the robot is idle. The switch returns to Off after dispatch. Stop the app in Reachy Mini Control. |
 

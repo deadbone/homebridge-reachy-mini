@@ -5,8 +5,8 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['test/**/*.cjs'],
-    languageOptions: { sourceType: 'commonjs' },
+    files: ['test/**/*.cjs', 'homebridge-ui/server.js'],
+    languageOptions: { sourceType: 'commonjs', globals: { __dirname: 'readonly', process: 'readonly', AbortSignal: 'readonly' } },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {

@@ -2,6 +2,7 @@
   "pluginAlias": "ReachyMini",
   "pluginType": "platform",
   "singular": true,
+  "customUi": true,
   "schema": {
     "type": "object",
     "properties": {
@@ -42,6 +43,12 @@
               "default": 8000,
               "minimum": 1,
               "maximum": 65535
+            },
+            "silentMode": {
+              "title": "Enable Silent Mode switch",
+              "type": "boolean",
+              "default": false,
+              "description": "Mute the speaker from Apple Home and restore its previous volume when switched off. Requires the speaker volume API."
             },
             "moves": {
               "title": "Animation shortcuts",

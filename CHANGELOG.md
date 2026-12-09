@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3-beta.0
+
+- Keep the Awake switch off while the robot finishes going to sleep. Report the daemon's state if sleep cannot be confirmed.
+- Add a connection test for each robot in Homebridge UI. It reports the model, daemon version and wake state, or the connection error.
+- Add an optional Silent Mode switch that mutes the speaker and restores the previous volume when switched off.
+- Add manual beta publishing with an explicit version and a separate channel selection in GitHub Actions.
+
 ## 0.1.1
 
 - Enable the motors before requesting the wake movement. If activation succeeds and the wake request fails, the wake movement can be retried.

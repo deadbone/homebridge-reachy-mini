@@ -2,6 +2,16 @@ name: Publish to npm
 
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'npm release channel'
+        type: choice
+        options: [beta, stable]
+        default: beta
+        required: true
+      version:
+        description: 'Exact beta version, for example 0.1.3-beta.0'
+        type: string
   push:
     tags: ['v*']
   pull_request:
@@ -13,19 +23,20 @@ permissions: {}
 jobs:
   beta:
     if: >-
-      github.event_name == 'pull_request' && github.event.action != 'closed' &&
-      !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
+      (github.event_name == 'workflow_dispatch' && inputs.channel == 'beta') ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+        !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
     concurrency:
-      group: publish-beta-${{ github.event.pull_request.number }}
+      group: publish-beta-${{ github.event.pull_request.number || 'manual' }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -40,10 +51,19 @@ jobs:
         id: beta-version
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          VERSION=$(node -p 'require("./package.json").version')
-          NEXT=$(node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); console.log(`${major}.${minor}.${patch + 1}`)' "$VERSION")
-          BETA="$NEXT-beta.pr.$PR_NUMBER.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
+            BETA="$REQUESTED_VERSION"
+            if ! [[ "$BETA" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
+              echo 'Enter an exact beta version such as 0.1.3-beta.0.' >&2
+              exit 1
+            fi
+          else
+            VERSION=$(node -p 'require("./package.json").version')
+            NEXT=$(node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); console.log(`${major}.${minor}.${patch + 1}`)' "$VERSION")
+            BETA="$NEXT-beta.pr.$PR_NUMBER.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          fi
           npm version "$BETA" --no-git-tag-version
           echo "version=$BETA" >> "$GITHUB_OUTPUT"
       - run: npm run verify:pack
@@ -52,16 +72,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.beta-version.outputs.version }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: >-
-          gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION"
-          --prerelease --notes "Beta build for pull request #$PR_NUMBER."
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION" --prerelease --notes "Beta build for pull request #$PR_NUMBER."
+          else
+            gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION" --prerelease --generate-notes
+          fi
 
   stable:
     if: >-
       github.event_name == 'push' ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.channel == 'stable') ||
       (github.event_name == 'pull_request' && github.event.action == 'closed' &&
         github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest

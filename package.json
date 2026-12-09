@@ -29,6 +29,7 @@
   "files": [
     "dist",
     "config.schema.json",
+    "homebridge-ui",
     "README.md",
     "README.fr.md",
     "CHANGELOG.md",
@@ -37,7 +38,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "lint": "eslint src test tools --max-warnings=0",
+    "lint": "eslint src test tools homebridge-ui --max-warnings=0",
     "test": "npm run build && node --test test/*.test.cjs",
     "prepack": "npm run build",
     "verify:pack": "node tools/verify-pack.mjs",
@@ -53,5 +54,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@homebridge/plugin-ui-utils": "^2.3.1"
   }
 }

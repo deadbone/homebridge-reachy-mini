@@ -11,6 +11,8 @@ const required = [
   'dist/config.js',
   'dist/client.js',
   'config.schema.json',
+  'homebridge-ui/server.js',
+  'homebridge-ui/public/index.html',
   'README.md',
   'README.fr.md',
   'CHANGELOG.md',

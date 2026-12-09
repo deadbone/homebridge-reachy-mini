@@ -46,7 +46,9 @@ function daemon(initial = {}) {
         }
         return Response.json({ uuid: 'wake-id' });
       case SLEEP:
-        state.mode = 'disabled';
+        if (!state.delayedSleep) {
+          state.mode = 'disabled';
+        }
         return Response.json({ uuid: 'sleep-id' });
       case MOVE:
         return Response.json({ uuid: 'move-id' });
@@ -77,6 +79,31 @@ test('enables the motors before waking, then uses the sleep move to release them
   await client.setAwake(false);
   assert.equal((await client.readStatus()).awake, false);
   assert.deepEqual(calls.filter(call => call.startsWith('POST')), [`POST ${ENABLE}`, `POST ${WAKE}`, `POST ${SLEEP}`]);
+});
+
+test('reports Off until an accepted sleep movement finishes, then follows physical wake-ups again', async () => {
+  const { client, calls, state } = daemon({ mode: 'enabled', delayedSleep: true });
+  await client.setAwake(false);
+  assert.equal((await client.readStatus()).awake, false);
+  await client.setAwake(false);
+  await assert.rejects(client.setAwake(true), /finish going to sleep/);
+  assert.deepEqual(calls.filter(call => call.startsWith('POST')), [`POST ${SLEEP}`]);
+  state.mode = 'disabled';
+  assert.equal((await client.readStatus()).awake, false);
+  state.mode = 'enabled';
+  assert.equal((await client.readStatus()).awake, true);
+});
+
+test('returns to the daemon state when an accepted sleep movement remains unconfirmed', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000 });
+  const { client } = daemon({ mode: 'enabled', delayedSleep: true });
+  await client.setAwake(false);
+  assert.equal((await client.readStatus()).sleepConfirmation, 'pending');
+  t.mock.timers.tick(10_000);
+  const status = await client.readStatus();
+  assert.equal(status.awake, true);
+  assert.equal(status.sleepConfirmation, 'unconfirmed');
+  assert.equal((await client.readStatus()).sleepConfirmation, undefined);
 });
 
 test('does not request a wake movement when motor activation fails', async () => {

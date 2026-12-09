@@ -15,7 +15,7 @@ async function mockHomebridge() {
   const log = { info() {}, warn() {}, error() {} };
   Object.assign(api, {
     hap,
-    platformAccessory: hap.Accessory,
+    platformAccessory: class extends hap.Accessory { context = {}; },
     registerPlatformAccessories(packageName, alias, items) {
       assert.equal(packageName, 'homebridge-reachy-mini');
       assert.equal(alias, 'ReachyMini');
@@ -144,4 +144,92 @@ test('shortcuts reset after dispatch and HomeKit reads recover when the daemon r
   await assert.rejects(awake.handleGetRequest(), error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
   online = true;
   assert.equal(await awake.handleGetRequest(), true);
+});
+
+test('HomeKit keeps the wake switch Off during the confirmed request to go to sleep', async t => {
+  const { api, hap, accessories, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  let mode = 'enabled';
+  let sleepRequests = 0;
+  t.mock.method(globalThis, 'fetch', async url => {
+    switch (url.pathname) {
+      case '/api/daemon/status':
+        return Response.json({ type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: mode } });
+      case '/api/daemon/robot-app-lock-status':
+        return Response.json({ state: 'free' });
+      case '/api/move/running':
+        return Response.json([]);
+      case '/api/move/play/goto_sleep':
+        sleepRequests++;
+        return Response.json({ uuid: 'sleep-id' });
+      default:
+        return new Response(null, { status: 404 });
+    }
+  });
+  new ReachyMiniPlatform(log, { robots: [wireless] }, api);
+  api.emit('didFinishLaunching');
+  const [robot] = accessories.values();
+  const awake = robot.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
+  assert.equal(await awake.handleGetRequest(), true);
+  await awake.handleSetRequest(false);
+  assert.equal(await awake.handleGetRequest(), false);
+  assert.equal(awake.value, false);
+  assert.equal(sleepRequests, 1);
+  mode = 'disabled';
+  assert.equal(await awake.handleGetRequest(), false);
+  mode = 'enabled';
+  assert.equal(await awake.handleGetRequest(), true);
+});
+
+test('Silent Mode restores the saved speaker volume after restart and respects an external volume change', async t => {
+  const { api, hap, accessories, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  let volume = 73;
+  const writes = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    switch (url.pathname) {
+      case '/api/daemon/status':
+        return Response.json({ type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: 'disabled' } });
+      case '/api/volume/current':
+        return Response.json({ volume });
+      case '/api/volume/set':
+        assert.equal(options.method, 'POST');
+        assert.equal(options.headers['Content-Type'], 'application/json');
+        volume = JSON.parse(options.body).volume;
+        writes.push(volume);
+        return Response.json({ volume });
+      default:
+        return new Response(null, { status: 404 });
+    }
+  });
+  const config = { robots: [{ ...wireless, silentMode: true }, lite] };
+  new ReachyMiniPlatform(log, config, api);
+  api.emit('didFinishLaunching');
+  assert.equal(accessories.size, 3);
+  const silent = [...accessories.values()].find(accessory => accessory.displayName === 'Desk Reachy Silent Mode');
+  const mode = silent.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
+  assert.equal(await mode.handleGetRequest(), false);
+  await mode.handleSetRequest(true);
+  await mode.handleSetRequest(true);
+  assert.equal(await mode.handleGetRequest(), true);
+  assert.equal(silent.context.previousSpeakerVolume, 73);
+
+  api.emit('shutdown');
+  api.removeAllListeners();
+  const restarted = new ReachyMiniPlatform(log, config, api);
+  for (const accessory of accessories.values()) {
+    restarted.configureAccessory(accessory);
+  }
+  api.emit('didFinishLaunching');
+  assert.equal(await mode.handleGetRequest(), true);
+  await mode.handleSetRequest(false);
+  assert.equal(volume, 73);
+  assert.equal(silent.context.previousSpeakerVolume, undefined);
+
+  await mode.handleSetRequest(true);
+  volume = 41;
+  assert.equal(await mode.handleGetRequest(), false);
+  await mode.handleSetRequest(false);
+  assert.equal(volume, 41);
+  assert.deepEqual(writes, [0, 73, 0]);
 });
