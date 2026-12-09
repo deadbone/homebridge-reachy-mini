@@ -7,6 +7,7 @@
 - A Reachy Mini **Wireless** on the local network or a **Lite** connected over USB with its power adapter plugged in.
 - Homebridge `^1.8.0 || ^2.0.0` and Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. With Node.js 26, use Homebridge 2.5.0 or later.
 - A Reachy Mini daemon that exposes motor state, the robot app lock and move routes. App shortcuts also require `/api/apps/start-app/<id>/no-evict`. The daemon's `/docs` page lists the routes available in your version. [Reachy Mini API reference](https://huggingface.co/docs/reachy_mini/en/API/rest-api)
+- Firmware `1.16.0` was tested on a Reachy Mini Wireless, including camera snapshots and live video.
 
 ## From Homebridge UI or npm
 

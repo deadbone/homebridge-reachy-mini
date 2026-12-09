@@ -7,6 +7,7 @@
 - Reachy Mini **Wireless** connecté au réseau local, ou **Lite** branché en USB et alimenté avec son bloc secteur.
 - Homebridge `^1.8.0 || ^2.0.0` et Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. Avec Node.js 26, utilise Homebridge 2.5.0 ou une version ultérieure.
 - Un service Reachy Mini qui expose l’état des moteurs, l’occupation du robot et les routes de mouvement. Les raccourcis d’application demandent également la route `/api/apps/start-app/<id>/no-evict`. La page `/docs` du service liste les routes disponibles. [Documentation de l’API Reachy Mini](https://huggingface.co/docs/reachy_mini/en/API/rest-api)
+- Le firmware `1.16.0` a été testé sur un Reachy Mini Wireless, y compris pour la vignette et le flux vidéo en direct.
 
 ## Depuis Homebridge UI ou npm
 

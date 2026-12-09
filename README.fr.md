@@ -12,6 +12,7 @@ Pilote Reachy Mini Wireless et Lite dans l’app Maison via Homebridge. Un inter
 - **Homebridge** accepte `^1.8.0 || ^2.0.0` via HomeKit (HAP). Avec Node.js 26, utilise Homebridge 2.5.0 ou une version ultérieure.
 - **Node.js** accepte `^22.12.0 || ^24.0.0 || ^26.0.0`.
 - **Service Reachy Mini** capable de fournir l’état des moteurs, l’occupation du robot et les routes de mouvement. Pour les raccourcis d’applications, utilise une version qui propose aussi la route de lancement `/no-evict`. La page `/docs` du service liste les routes disponibles sur ta version.
+- **Firmware** `1.16.0` compatible. La vignette JPEG et le flux vidéo en direct ont été vérifiés sur un Reachy Mini Wireless avec cette version.
 
 Le plugin envoie ses requêtes aux services Reachy configurés sur ton réseau local. Il fonctionne sans compte en ligne et sans télémétrie.
 
@@ -61,7 +62,7 @@ Choisis les animations dans le [catalogue officiel](https://github.com/pollen-ro
 
 1. Rends FFmpeg disponible sur l’hôte Homebridge, avec la prise en charge de `libx264` et de SRTP. Le plugin utilise `ffmpeg` dans le `PATH` par défaut. Renseigne **Chemin de FFmpeg** si Homebridge a besoin du chemin complet de l’exécutable.
 2. Coche **Activer la caméra dans Maison** pour le robot, enregistre et redémarre Homebridge. Homebridge doit joindre le port de signalisation WebRTC `8443` à la même adresse que le service Reachy. Pour un Lite, c’est l’adresse de l’ordinateur relié en USB.
-3. Dans Maison, ajoute l’accessoire **`<Nom du robot> Camera`** avec le code d’association de la caméra indiqué dans le journal Homebridge. Réveille le robot pour afficher la vignette et le direct.
+3. Dans Maison, repère l’accessoire dont le nom commence par **`<Nom du robot> Camera`** et ajoute-le avec le code d’association affiché dans le journal Homebridge. Réveille le robot pour afficher la vignette et le direct.
 
 [Architecture vidéo Reachy Mini](https://huggingface.co/docs/reachy_mini/SDK/media-architecture)
 

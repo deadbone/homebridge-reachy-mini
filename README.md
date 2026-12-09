@@ -12,6 +12,7 @@ Bring Reachy Mini Wireless and Lite into Apple Home through Homebridge. Use a sw
 - **Homebridge** supports `^1.8.0 || ^2.0.0` over HomeKit (HAP). With Node.js 26, use Homebridge 2.5.0 or later.
 - **Node.js** supports `^22.12.0 || ^24.0.0 || ^26.0.0`.
 - **Reachy Mini daemon** must report the robot's motor state and expose the robot app lock and move routes. For app shortcuts, use a daemon that also supports the `/no-evict` app launch endpoint. The daemon's `/docs` page lists the routes available on your version.
+- **Firmware** `1.16.0` is compatible. JPEG snapshots and live video were verified on a Reachy Mini Wireless with this version.
 
 The plugin sends requests to the configured robot daemons on your local network. It uses no cloud account or telemetry.
 
@@ -61,7 +62,7 @@ Add shortcuts for the moves you want from the [official move catalog](https://gi
 
 1. Make FFmpeg with `libx264` and SRTP support available on the Homebridge host. The plugin uses `ffmpeg` on `PATH` by default. Set **FFmpeg path** if Homebridge needs the full path to the executable.
 2. Select **Enable camera in Apple Home** for the robot, save and restart Homebridge. The Homebridge host must reach the Reachy Mini WebRTC signalling port `8443` on the same address you use for the daemon. For a Lite, that is the computer connected over USB.
-3. In Apple Home, add the accessory named **`<Robot name> Camera`** using the setup code for that camera in the Homebridge log. Wake the robot to open its preview and live video.
+3. In Apple Home, find the accessory whose name starts with **`<Robot name> Camera`** and add it using the setup code for that camera in the Homebridge log. Wake the robot to open its preview and live video.
 
 [Reachy Mini media architecture](https://huggingface.co/docs/reachy_mini/SDK/media-architecture)
 
