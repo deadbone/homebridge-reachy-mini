@@ -67,14 +67,20 @@ export class ReachyCamera implements CameraStreamingDelegate {
   }
 
   handleSnapshotRequest(request: SnapshotRequest, callback: SnapshotRequestCallback): void {
-    void this.snapshot(request).then(image => callback(undefined, image), error => callback(asError(error)));
+    void this.snapshot(request).then(image => callback(undefined, image), error => {
+      const failure = asError(error);
+      if (!this.closed) this.log.debug(`${this.name}: Camera snapshot failed: ${failure.message}`);
+      callback(failure);
+    });
   }
 
   prepareStream(request: PrepareStreamRequest, callback: PrepareStreamCallback): void {
     if (this.closed || !isIP(request.targetAddress)
       || request.video.srtpCryptoSuite !== this.api.hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80
       || request.video.srtp_key.length !== 16 || request.video.srtp_salt.length !== 14) {
-      callback(new Error('The Reachy Mini camera could not prepare a secure video stream.'));
+      const error = new Error('The Reachy Mini camera could not prepare a secure video stream.');
+      if (!this.closed) this.log.debug(`${this.name}: ${error.message}`);
+      callback(error);
       return;
     }
     const id = request.sessionID;
@@ -106,7 +112,9 @@ export class ReachyCamera implements CameraStreamingDelegate {
     } else if (request.type === this.api.hap.StreamRequestTypes.START) {
       const session = this.sessions.get(request.sessionID);
       if (!session || session.preparing || session.pending || session.started) {
-        callback(new Error('The Reachy Mini camera stream was not prepared.'));
+        const error = new Error('The Reachy Mini camera stream was not prepared.');
+        if (!this.closed) this.log.debug(`${this.name}: ${error.message}`);
+        callback(error);
         return;
       }
       session.pending = callback;
@@ -205,7 +213,11 @@ export class ReachyCamera implements CameraStreamingDelegate {
     } else {
       this.controller.forceStopStreamingSession(id);
     }
-    if (!this.closed && session.process) this.log.warn(`${this.name}: ${error.message}`);
+    if (!this.closed) {
+      const message = `${this.name}: ${error.message}`;
+      if (session.process) this.log.warn(message);
+      else this.log.debug(message);
+    }
   }
 
   private deleteSession(id: string): void {

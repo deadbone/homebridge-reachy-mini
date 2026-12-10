@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-beta.4
+
+- Log camera snapshot and stream setup failures in Homebridge debug mode.
+
 ## 0.1.3-beta.3
 
 - Advertise two HomeKit video sessions so Apple Home can request Reachy Mini camera previews and live video.
