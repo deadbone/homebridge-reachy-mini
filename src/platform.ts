@@ -22,7 +22,7 @@ class RobotAccessories {
     accessory: PlatformAccessory,
     shortcuts: Array<{ accessory: PlatformAccessory; shortcut: Shortcut }>,
     silentAccessory?: PlatformAccessory,
-    cameraConfig?: { accessory: PlatformAccessory; ffmpeg: string },
+    cameraConfig?: { accessory: PlatformAccessory; videoSwitch: PlatformAccessory; ffmpeg: string },
   ) {
     this.client = new ReachyClient(robot.origin);
     const { AccessoryInformation, Switch } = api.hap.Service;
@@ -33,9 +33,24 @@ class RobotAccessories {
       this.configureSilentMode(silentAccessory);
     }
     if (cameraConfig) {
-      this.camera = new ReachyCamera(api, log, this.client, robot.name, robot.origin, cameraConfig.ffmpeg);
-      cameraConfig.accessory.configureController(this.camera.controller);
-      accessories.push(cameraConfig.accessory);
+      const camera = new ReachyCamera(api, log, this.client, robot.name, robot.origin, cameraConfig.ffmpeg);
+      this.camera = camera;
+      cameraConfig.accessory.configureController(camera.controller);
+      const { videoSwitch } = cameraConfig;
+      const blocked = videoSwitch.context.videoBlocked === true;
+      camera.setVideoBlocked(blocked);
+      const service = videoSwitch.getService(Switch) ?? videoSwitch.addService(Switch, videoSwitch.displayName);
+      service.setCharacteristic(Name, videoSwitch.displayName);
+      service.getCharacteristic(On)
+        .updateValue(blocked)
+        .onGet(() => videoSwitch.context.videoBlocked === true)
+        .onSet(value => this.homeKit('Set camera video block', async () => {
+          const enabled = value === true || value === 1;
+          camera.setVideoBlocked(enabled);
+          videoSwitch.context.videoBlocked = enabled;
+          api.updatePlatformAccessories([videoSwitch]);
+        }));
+      accessories.push(cameraConfig.accessory, videoSwitch);
     }
     this.infos = accessories.map(item => item.getService(AccessoryInformation)!);
     const powerService = accessory.getService(Switch) ?? accessory.addService(Switch, robot.name);
@@ -280,7 +295,11 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
         accessory: useAccessory(robot.id, shortcutId(shortcut), shortcut.label),
       }));
       const silentAccessory = robot.silentMode ? useAccessory(robot.id, 'silent', `${robot.name} Silent Mode`) : undefined;
-      const cameraConfig = robot.camera ? { accessory: useAccessory(robot.id, 'camera', `${robot.name} Camera`, true), ffmpeg } : undefined;
+      const cameraConfig = robot.camera ? {
+        accessory: useAccessory(robot.id, 'camera', `${robot.name} Camera`, true),
+        videoSwitch: useAccessory(robot.id, 'camera-video-block', `${robot.name} Block Camera`),
+        ffmpeg,
+      } : undefined;
       this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts, silentAccessory, cameraConfig));
     }
     const removed = [...this.cached.values()].filter(accessory => !active.has(accessory.UUID));

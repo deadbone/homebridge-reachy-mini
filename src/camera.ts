@@ -29,6 +29,8 @@ export class ReachyCamera implements CameraStreamingDelegate {
   private readonly sessions = new Map<string, Session>();
   private readonly snapshots = new Set<(error: Error) => void>();
   private closed = false;
+  private videoBlocked = false;
+  private videoGeneration = 0;
 
   constructor(
     private readonly api: API,
@@ -60,6 +62,17 @@ export class ReachyCamera implements CameraStreamingDelegate {
     this.video.stop(error);
   }
 
+  setVideoBlocked(blocked: boolean): void {
+    if (this.videoBlocked === blocked) return;
+    this.videoBlocked = blocked;
+    if (!blocked) return;
+    this.videoGeneration++;
+    const error = new Error('Reachy Mini camera video is blocked.');
+    for (const [id, session] of this.sessions) this.finishStream(id, session, error);
+    for (const abort of this.snapshots) abort(error);
+    this.video.stop(error);
+  }
+
   close(): void {
     this.closed = true;
     this.stop();
@@ -75,6 +88,10 @@ export class ReachyCamera implements CameraStreamingDelegate {
   }
 
   prepareStream(request: PrepareStreamRequest, callback: PrepareStreamCallback): void {
+    if (this.videoBlocked) {
+      callback(new Error('Reachy Mini camera video is blocked.'));
+      return;
+    }
     if (this.closed || !isIP(request.targetAddress)
       || request.video.srtpCryptoSuite !== this.api.hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80
       || request.video.srtp_key.length !== 16 || request.video.srtp_salt.length !== 14) {
@@ -133,7 +150,10 @@ export class ReachyCamera implements CameraStreamingDelegate {
   }
 
   private async snapshot({ width, height }: SnapshotRequest): Promise<Buffer> {
+    const generation = this.videoGeneration;
+    if (this.videoBlocked) throw new Error('Reachy Mini camera video is blocked.');
     await this.requireAwake();
+    if (generation !== this.videoGeneration) throw new Error('Reachy Mini camera video was blocked.');
     return new Promise((resolve, reject) => {
       const buffers: Buffer[] = [];
       let size = 0;
@@ -215,7 +235,7 @@ export class ReachyCamera implements CameraStreamingDelegate {
     }
     if (!this.closed) {
       const message = `${this.name}: ${error.message}`;
-      if (session.process) this.log.warn(message);
+      if (session.process && !this.videoBlocked) this.log.warn(message);
       else this.log.debug(message);
     }
   }

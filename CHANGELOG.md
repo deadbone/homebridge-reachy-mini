@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-beta.5
+
+- Add a per-camera switch to block live video and new snapshots. The switch defaults to off and remembers the chosen state.
+
 ## 0.1.3-beta.4
 
 - Log camera snapshot and stream setup failures in Homebridge debug mode.

@@ -51,6 +51,7 @@ Use **Test and wake** below the robot's settings in Homebridge UI to check the a
 | **Awake switch** | On requests the official wake movement. Off requests the official sleep movement. The switch stays off while the daemon completes the sleep movement and confirms the motor state. Enabled motors or gravity compensation otherwise count as awake. |
 | **Silent Mode** | Enable it per robot to add a separate switch. On mutes the speaker. Off restores its previous volume if the speaker is still muted. Requires the daemon's speaker volume API. |
 | **Camera** | Enable it per robot for JPEG previews and live video while Reachy is awake. Pair it separately in Apple Home. |
+| **Block Camera** | Available for each enabled camera in Homebridge and Apple Home. Off by default. Turn it on to stop live video and block new previews. Homebridge remembers your choice after restart. |
 | **Animation shortcut** | On plays the chosen animation from the official emotions or dances library when the robot is awake and idle. The switch returns to Off after dispatch. |
 | **App shortcut** | On requests the start of the named installed app when the robot is idle. The switch returns to Off after dispatch. Manage the app lifecycle in Reachy Mini Control. |
 

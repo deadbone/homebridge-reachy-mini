@@ -239,7 +239,7 @@ test('Silent Mode restores the saved speaker volume after restart and respects a
   assert.deepEqual(writes, [0, 73, 0]);
 });
 
-test('only enabled cameras are published as separate HomeKit accessories', async t => {
+test('only enabled cameras publish a separate camera and a video switch that defaults to off', async t => {
   const { api, hap, accessories, external, log } = await mockHomebridge();
   t.after(() => api.emit('shutdown'));
   const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -249,7 +249,18 @@ test('only enabled cameras are published as separate HomeKit accessories', async
   });
   new ReachyMiniPlatform(log, { robots: [wireless, { ...lite, camera: true }] }, api);
   api.emit('didFinishLaunching');
-  assert.equal(accessories.size, 2);
+  assert.equal(accessories.size, 3);
+  const videoSwitches = [...accessories.values()].filter(item => item.displayName.endsWith(' Block Camera'));
+  assert.equal(videoSwitches.length, 1);
+  const [videoSwitch] = videoSwitches;
+  assert.equal(videoSwitch.displayName, 'Studio Reachy Block Camera');
+  const toggle = videoSwitch.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
+  assert.equal(await toggle.handleGetRequest(), false);
+  await toggle.handleSetRequest(true);
+  assert.equal(videoSwitch.context.videoBlocked, true);
+  assert.equal(await toggle.handleGetRequest(), true);
+  await toggle.handleSetRequest(false);
+  assert.equal(await toggle.handleGetRequest(), false);
   const [camera] = [...external.values()];
   assert.equal(external.size, 1);
   assert.equal(camera.displayName, 'Studio Reachy Camera');

@@ -60,6 +60,8 @@ Choisis les animations dans le [catalogue officiel](https://github.com/pollen-ro
 
 ### Configurer la caméra
 
+Chaque caméra activée ajoute un interrupteur **Block Camera** dans Homebridge et Maison. Éteint par défaut, il laisse la caméra disponible. Allume-le pour arrêter le direct et bloquer les nouvelles vignettes. Homebridge conserve ce réglage après redémarrage.
+
 1. Rends FFmpeg disponible sur l’hôte Homebridge, avec la prise en charge de `libx264` et de SRTP. Le plugin utilise `ffmpeg` dans le `PATH` par défaut. Renseigne **Chemin de FFmpeg** si Homebridge a besoin du chemin complet de l’exécutable.
 2. Coche **Activer la caméra dans Maison** pour le robot, enregistre et redémarre Homebridge. Homebridge doit joindre le port de signalisation WebRTC `8443` à la même adresse que le service Reachy. Pour un Lite, c’est l’adresse de l’ordinateur relié en USB.
 3. Dans Maison, repère l’accessoire dont le nom commence par **`<Nom du robot> Camera`** et ajoute-le avec le code d’association affiché dans le journal Homebridge. Réveille le robot pour afficher la vignette et le direct.
