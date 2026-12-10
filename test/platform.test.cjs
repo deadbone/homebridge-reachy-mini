@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const { Response } = globalThis;
 const register = require('../dist/index.js');
 const { ReachyMiniPlatform } = require('../dist/platform.js');
+const { ReachyCamera } = require('../dist/camera.js');
 
 const wireless = { id: 'desk', name: 'Desk Reachy', host: 'reachy-mini.local' };
 const lite = { id: 'studio', name: 'Studio Reachy', host: '127.0.0.1' };
@@ -239,8 +240,9 @@ test('Silent Mode restores the saved speaker volume after restart and respects a
   assert.deepEqual(writes, [0, 73, 0]);
 });
 
-test('only enabled cameras publish a separate camera and a video switch that defaults to off', async t => {
+test('only configured cameras publish a video switch that enables video when turned on', async t => {
   const { api, hap, accessories, external, log } = await mockHomebridge();
+  const setVideoBlocked = t.mock.method(ReachyCamera.prototype, 'setVideoBlocked');
   t.after(() => api.emit('shutdown'));
   const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url.pathname, '/api/daemon/status');
@@ -250,17 +252,18 @@ test('only enabled cameras publish a separate camera and a video switch that def
   new ReachyMiniPlatform(log, { robots: [wireless, { ...lite, camera: true }] }, api);
   api.emit('didFinishLaunching');
   assert.equal(accessories.size, 3);
-  const videoSwitches = [...accessories.values()].filter(item => item.displayName.endsWith(' Block Camera'));
+  const videoSwitches = [...accessories.values()].filter(item => item.displayName.endsWith(' Camera Video'));
   assert.equal(videoSwitches.length, 1);
   const [videoSwitch] = videoSwitches;
-  assert.equal(videoSwitch.displayName, 'Studio Reachy Block Camera');
+  assert.equal(videoSwitch.displayName, 'Studio Reachy Camera Video');
   const toggle = videoSwitch.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
   assert.equal(await toggle.handleGetRequest(), false);
   await toggle.handleSetRequest(true);
-  assert.equal(videoSwitch.context.videoBlocked, true);
+  assert.equal(videoSwitch.context.videoEnabled, true);
   assert.equal(await toggle.handleGetRequest(), true);
   await toggle.handleSetRequest(false);
   assert.equal(await toggle.handleGetRequest(), false);
+  assert.deepEqual(setVideoBlocked.mock.calls.map(call => call.arguments[0]), [true, false, true]);
   const [camera] = [...external.values()];
   assert.equal(external.size, 1);
   assert.equal(camera.displayName, 'Studio Reachy Camera');

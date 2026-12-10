@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-beta.6
+
+- Disable camera video by default. Turn on the Camera Video switch to enable previews and live video.
+
 ## 0.1.3-beta.5
 
 - Add a per-camera switch to block live video and new snapshots. The switch defaults to off and remembers the chosen state.

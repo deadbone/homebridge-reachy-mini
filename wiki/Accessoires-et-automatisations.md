@@ -7,7 +7,7 @@
 | **Interrupteur de réveil** | Active-le pour demander le mouvement de réveil, désactive-le pour demander la mise en veille. Il reste éteint pendant le mouvement et reprend l’état des moteurs si le service ne confirme pas la mise en veille. |
 | **Mode silencieux** | Active l’option par robot dans les réglages du plugin. L’interrupteur coupe le haut-parleur et rétablit le volume précédent si le haut-parleur est toujours coupé à la désactivation. Le service doit exposer l’API de volume. |
 | **Caméra** | Active-la par robot. Ajoute l’accessoire séparé dans Maison avec le code affiché dans le journal Homebridge. La vignette et le direct sont disponibles quand Reachy est éveillé. [Configurer la caméra](https://github.com/deadbone/homebridge-reachy-mini/blob/main/README.fr.md#configurer-la-cam%C3%A9ra) |
-| **Block Camera** | Éteint par défaut. Allume-le pour arrêter le direct et bloquer les nouvelles vignettes de ce robot. Le choix est conservé après redémarrage. |
+| **Camera Video** | Éteint par défaut. Allume-le pour autoriser le direct et les nouvelles vignettes de ce robot. Le choix est conservé après redémarrage. |
 | **Raccourci d’animation** | Active-le pour jouer le mouvement choisi si Reachy est éveillé et libre. L’interrupteur revient à l’arrêt après l’envoi de la commande. |
 | **Raccourci d’application** | Active-le pour lancer l’application installée si le robot est libre. L’interrupteur revient à l’arrêt après l’envoi de la commande. Pour arrêter l’application, utilise Reachy Mini Control. |
 

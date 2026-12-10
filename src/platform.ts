@@ -37,17 +37,17 @@ class RobotAccessories {
       this.camera = camera;
       cameraConfig.accessory.configureController(camera.controller);
       const { videoSwitch } = cameraConfig;
-      const blocked = videoSwitch.context.videoBlocked === true;
-      camera.setVideoBlocked(blocked);
+      const videoEnabled = videoSwitch.context.videoEnabled === true;
+      camera.setVideoBlocked(!videoEnabled);
       const service = videoSwitch.getService(Switch) ?? videoSwitch.addService(Switch, videoSwitch.displayName);
       service.setCharacteristic(Name, videoSwitch.displayName);
       service.getCharacteristic(On)
-        .updateValue(blocked)
-        .onGet(() => videoSwitch.context.videoBlocked === true)
-        .onSet(value => this.homeKit('Set camera video block', async () => {
+        .updateValue(videoEnabled)
+        .onGet(() => videoSwitch.context.videoEnabled === true)
+        .onSet(value => this.homeKit('Set camera video', async () => {
           const enabled = value === true || value === 1;
-          camera.setVideoBlocked(enabled);
-          videoSwitch.context.videoBlocked = enabled;
+          camera.setVideoBlocked(!enabled);
+          videoSwitch.context.videoEnabled = enabled;
           api.updatePlatformAccessories([videoSwitch]);
         }));
       accessories.push(cameraConfig.accessory, videoSwitch);
@@ -297,7 +297,7 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
       const silentAccessory = robot.silentMode ? useAccessory(robot.id, 'silent', `${robot.name} Silent Mode`) : undefined;
       const cameraConfig = robot.camera ? {
         accessory: useAccessory(robot.id, 'camera', `${robot.name} Camera`, true),
-        videoSwitch: useAccessory(robot.id, 'camera-video-block', `${robot.name} Block Camera`),
+        videoSwitch: useAccessory(robot.id, 'camera-video-block', `${robot.name} Camera Video`),
         ffmpeg,
       } : undefined;
       this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts, silentAccessory, cameraConfig));
