@@ -2,6 +2,18 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ReachyCamera } = require('../dist/camera.js');
 
+test('the camera exposes two HomeKit video streaming services', async t => {
+  const hap = await import('@homebridge/hap-nodejs');
+  const camera = new ReachyCamera({ hap }, { warn() {} }, {}, 'Reachy', 'http://127.0.0.1', 'unavailable-ffmpeg');
+  t.after(() => camera.close());
+
+  const accessory = new hap.Accessory('Reachy', hap.uuid.generate('reachy-camera-test'));
+  accessory.configureController(camera.controller);
+
+  const streams = accessory.services.filter(service => service.UUID === hap.Service.CameraRTPStreamManagement.UUID);
+  assert.equal(streams.length, 2);
+});
+
 test('a camera snapshot from a sleeping Reachy Mini fails without waking the robot', async t => {
   const hap = await import('@homebridge/hap-nodejs');
   const readStatus = t.mock.fn(async () => ({ awake: false }));

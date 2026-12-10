@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-beta.3
+
+- Advertise two HomeKit video sessions so Apple Home can request Reachy Mini camera previews and live video.
+
 ## 0.1.3-beta.2
 
 - Add an optional HomeKit camera per robot, with JPEG previews and live video while Reachy is awake. The camera reads the robot's local WebRTC stream and uses FFmpeg on the Homebridge host.

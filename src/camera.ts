@@ -41,7 +41,7 @@ export class ReachyCamera implements CameraStreamingDelegate {
     this.video = new ReachyVideo(origin);
     const hap = api.hap;
     this.controller = new hap.CameraController({
-      cameraStreamCount: 1,
+      cameraStreamCount: 2,
       delegate: this,
       streamingOptions: {
         supportedCryptoSuites: [hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80],
