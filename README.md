@@ -108,9 +108,7 @@ npm run verify:pack
 
 [CI](.github/workflows/ci.yml) runs these checks on Node.js 22, 24 and 26. To publish an exact beta version, open **Actions → Publish to npm → Run workflow**, select `beta` and enter a version such as `0.1.3-beta.0`. In-repository pull requests also publish to `beta`. Merging an in-repository pull request into `main` still publishes to `latest`. A matching stable Git tag or an explicit manual `stable` run from `main` publishes the version in `package.json`. [Publish workflow](.github/workflows/publish.yml)
 
-Publishing from GitHub Actions uses [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) configured for `deadbone/homebridge-reachy-mini` and `publish.yml`. See the [changelog](CHANGELOG.md) for release changes.
 
-[Homebridge verification](https://github.com/homebridge/plugins#plugin-verification) is reviewed by the Homebridge team. Homebridge UI's plugin tile icon is listed through the same project's catalog. The [512 × 512 icon](assets/icon.png) is packaged and ready for that submission.
 
 ## License
 
