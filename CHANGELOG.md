@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4-beta.0
+
+- Limit HomeKit switch reads to two seconds, including the volume check for Silent Mode.
+- Report an unreachable robot immediately after detecting an outage. Log one warning and resume normal reads when a background status check succeeds.
+
 ## 0.1.3
 
 - Publish the sleep confirmation, per-robot connection test and optional Silent Mode switch from the 0.1.3 betas.

@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { test } = require('node:test');
+const { clearTimeout, setTimeout } = require('node:timers');
+const { setImmediate: flush } = require('node:timers/promises');
 const { Response } = globalThis;
 const register = require('../dist/index.js');
 const { ReachyMiniPlatform } = require('../dist/platform.js');
@@ -111,7 +113,7 @@ test('two robots are independent and cached accessories retain their UUID when r
   assert.equal(accessories.get(studio.UUID).displayName, 'Renamed Studio Reachy');
 });
 
-test('shortcuts reset after dispatch and HomeKit reads recover when the daemon reconnects', async t => {
+test('shortcuts reset after dispatch and report a lost connection', async t => {
   const { api, hap, accessories, log } = await mockHomebridge();
   t.after(() => api.emit('shutdown'));
   const { setTimeout: delay } = require('node:timers/promises');
@@ -148,8 +150,110 @@ test('shortcuts reset after dispatch and HomeKit reads recover when the daemon r
   assert.equal(action.value, false);
   online = false;
   await assert.rejects(awake.handleGetRequest(), error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
-  online = true;
+  await assert.rejects(action.handleGetRequest(), error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+});
+
+test('one outage warning, immediate offline reads and automatic recovery on the next successful poll', async t => {
+  const { api, hap, accessories, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const warn = t.mock.method(log, 'warn');
+  const info = t.mock.method(log, 'info');
+  const requests = [];
+  let failure = '';
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.hostname === wireless.host) {
+      requests.push(url.pathname);
+      if (failure) throw new Error(failure);
+    }
+    if (url.pathname === '/api/volume/current') return Response.json({ volume: 0 });
+    return Response.json({ type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: 'enabled' } });
+  });
+  const robot = { ...wireless, silentMode: true, moves: [{ name: 'Say hello', move: 'welcoming1' }] };
+  new ReachyMiniPlatform(log, { robots: [robot, lite], pollInterval: 8 }, api);
+  api.emit('didFinishLaunching');
+  const [desk, shortcut, silent, studio] = accessories.values();
+  silent.context.previousSpeakerVolume = 73;
+  const [awake, mode, action, other] = [desk, silent, shortcut, studio].map(item =>
+    item.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On));
+  const unavailable = error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE;
+  assert.equal(await mode.handleGetRequest(), true);
+  requests.length = 0;
+  failure = 'Simulated timeout';
+  await Promise.all([awake, mode, action].map(item => assert.rejects(item.handleGetRequest(), unavailable)));
+  assert.deepEqual(requests, ['/api/daemon/status']);
+  assert.equal(warn.mock.callCount(), 1);
+  assert.equal(await other.handleGetRequest(), true);
+
+  failure = 'Network unreachable';
+  t.mock.timers.tick(8_000);
+  await flush();
+  assert.equal(warn.mock.callCount(), 1);
+  failure = '';
+  await Promise.all([awake, mode, action].map(item => assert.rejects(item.handleGetRequest(), unavailable)));
+  assert.deepEqual(requests, ['/api/daemon/status', '/api/daemon/status']);
+  t.mock.timers.tick(8_000);
+  await flush();
+  assert.equal(info.mock.callCount(), 1);
+  assert.match(info.mock.calls[0].arguments[0], /connection restored/);
   assert.equal(await awake.handleGetRequest(), true);
+  assert.equal(await mode.handleGetRequest(), true);
+  assert.equal(await action.handleGetRequest(), false);
+  assert.equal(silent.context.previousSpeakerVolume, 73);
+  assert.equal(info.mock.callCount(), 1);
+});
+
+test('a silent robot times out before Homebridge warns and stays unavailable during a retry', async t => {
+  const { api, hap, accessories, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const warn = t.mock.method(log, 'warn');
+  const fetch = t.mock.method(globalThis, 'fetch', (_url, { signal }) => new Promise((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  }));
+  new ReachyMiniPlatform(log, { robots: [{ ...wireless, silentMode: true }] }, api);
+  api.emit('didFinishLaunching');
+  const [robot, silent] = accessories.values();
+  silent.context.previousSpeakerVolume = 42;
+  const switches = [robot, silent].map(item => item.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On));
+  const read = () => Promise.all(switches.map(item =>
+    assert.rejects(item.handleGetRequest(), error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE)));
+  const timeout = setTimeout(() => assert.fail('HomeKit read exceeded the slow response threshold'), 3_000);
+  t.after(() => clearTimeout(timeout));
+  await read();
+  assert.equal(fetch.mock.callCount(), 1);
+  t.mock.timers.tick(5_000);
+  await read();
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(warn.mock.callCount(), 1);
+});
+
+test('Silent Mode shares one deadline across status and volume without marking a healthy daemon offline', async t => {
+  const { api, hap, accessories, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  const warn = t.mock.method(log, 'warn');
+  let slow = true;
+  t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
+    if (url.pathname === '/api/daemon/status') {
+      if (slow) await new Promise(resolve => setTimeout(resolve, 1_200));
+      return Response.json({ type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: 'enabled' } });
+    }
+    assert.equal(url.pathname, '/api/volume/current');
+    if (slow) return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    return Response.json({ volume: 0 });
+  });
+  new ReachyMiniPlatform(log, { robots: [{ ...wireless, silentMode: true }] }, api);
+  api.emit('didFinishLaunching');
+  const [robot, silent] = accessories.values();
+  silent.context.previousSpeakerVolume = 42;
+  const mode = silent.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
+  const timeout = setTimeout(() => assert.fail('Silent Mode exceeded the slow response threshold'), 3_000);
+  t.after(() => clearTimeout(timeout));
+  await assert.rejects(mode.handleGetRequest(), error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+  assert.match(warn.mock.calls[0].arguments[0], /Read silent mode.*volume\/current/);
+  slow = false;
+  assert.equal(await robot.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On).handleGetRequest(), true);
+  assert.equal(await mode.handleGetRequest(), true);
 });
 
 test('HomeKit keeps the wake switch Off during the confirmed request to go to sleep', async t => {

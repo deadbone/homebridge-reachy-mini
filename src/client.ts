@@ -24,14 +24,14 @@ export class ReachyClient {
     this.shutdown.abort();
   }
 
-  async readStatus(): Promise<RobotStatus> {
-    const status = await this.fetchStatus();
+  async readStatus(signal?: AbortSignal): Promise<RobotStatus> {
+    const status = await this.fetchStatus(signal);
     const sleepConfirmation = this.sleepConfirmation(status);
     return sleepConfirmation ? { ...status, awake: sleepConfirmation === 'unconfirmed', sleepConfirmation } : status;
   }
 
-  async readVolume(): Promise<number> {
-    const response = record(await this.request('GET', '/api/volume/current'));
+  async readVolume(signal?: AbortSignal): Promise<number> {
+    const response = record(await this.request('GET', '/api/volume/current', signal));
     const volume = response?.volume;
     if (typeof volume !== 'number' || !Number.isInteger(volume) || volume < 0 || volume > 100) {
       throw new Error('The Reachy Mini did not report a valid speaker volume.');

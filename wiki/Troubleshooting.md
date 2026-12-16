@@ -4,6 +4,8 @@
 
 ## The robot is unavailable in Apple Home
 
+If you turn the robot off, Apple Home can show **No Response** for Awake, Silent Mode and shortcuts. Starting with `0.1.4-beta.0`, the plugin logs the outage once, skips volume requests during offline reads and reconnects on the next successful status check. Checks run every five seconds by default (`pollInterval`).
+
 1. Check that the robot has power. For Lite, also check the USB cable and confirm the daemon is running.
 2. From Homebridge's network environment, run `curl http://HOST:8000/api/daemon/status`. Replace `HOST` and the port with the values from your [configuration](Configuration.md).
 3. Check that the JSON contains `type: "daemon_status"`, `state: "running"` and a `backend_status.motor_control_mode` value. The daemon must be reachable from Homebridge, including when Homebridge runs in a VM or container.

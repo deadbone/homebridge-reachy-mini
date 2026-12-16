@@ -32,6 +32,11 @@ Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et 
 
 ## Historique
 
+### 0.1.4-beta.0
+
+- Limiter à deux secondes la lecture des interrupteurs dans Maison, vérification du volume comprise.
+- Dès la détection d’une coupure, signaler immédiatement l’indisponibilité du robot à Maison. Émettre un seul avertissement et reprendre les lectures au premier contrôle périodique réussi.
+
 ### 0.1.3
 
 - La version stable inclut la confirmation de mise en veille, le test de connexion par robot et l’interrupteur facultatif de mode silencieux.

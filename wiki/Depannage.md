@@ -4,6 +4,8 @@
 
 ## Le robot est indisponible dans Maison
 
+Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. À partir de `0.1.4-beta.0`, le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).
+
 1. Vérifie que le robot est alimenté. Pour un Lite, vérifie aussi le câble USB et que son service est en cours d’exécution.
 2. Depuis l’environnement réseau de Homebridge, interroge le service avec `curl http://HOTE:8000/api/daemon/status`. Remplace `HOTE` et le port par les valeurs de ta [configuration](Configurer.md).
 3. Vérifie que la réponse JSON indique `type: "daemon_status"`, `state: "running"` et une valeur de `backend_status.motor_control_mode`. Le service doit répondre depuis Homebridge, y compris si celui-ci tourne en VM ou dans un conteneur.

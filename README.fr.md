@@ -40,6 +40,8 @@ Ouvre les réglages du plugin dans Homebridge UI. Ajoute un robot dans **Robots*
 
 Lorsque Homebridge tourne dans un autre environnement réseau, relève l’IP locale de l’ordinateur relié au Lite en USB. Sur cet ordinateur, lance `reachy-mini-daemon --fastapi-host "<IP_LOCALE_ORDINATEUR_USB>"`. Remplace le marqueur entier, y compris les chevrons, par l’adresse relevée. Renseigne cette même adresse dans Homebridge. Garde l’ordinateur et le service actifs pour tes automatisations.
 
+Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. À partir de `0.1.4-beta.0`, le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).
+
 Si le robot est indisponible, vérifie `http://HOTE:8000/api/daemon/status` depuis l’environnement réseau de Homebridge. Le service doit renvoyer du JSON avec `type: "daemon_status"` et l’état des moteurs. Sur le Lite, vérifie aussi la connexion USB et l’alimentation.
 
 Clique sur **Tester et réveiller** sous les réglages du robot dans Homebridge UI pour vérifier l’adresse et envoyer une commande de réveil si le robot est en veille. Le test fonctionne avant l’enregistrement. Il affiche le modèle, la version du service et l’état des moteurs, ou une erreur.

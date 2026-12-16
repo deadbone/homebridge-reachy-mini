@@ -40,6 +40,8 @@ Open the plugin settings in Homebridge UI. Add a robot under **Robots**, set its
 
 When Homebridge runs in another network environment, find the local IP address of the computer connected to the Lite over USB. On that computer, run `reachy-mini-daemon --fastapi-host "<USB_HOST_LAN_IP>"`. Replace the entire placeholder, including the angle brackets, with the address you found. Enter that same address in Homebridge. Keep the computer and daemon running for automations.
 
+If you turn the robot off, Apple Home can show **No Response** for Awake, Silent Mode and shortcuts. Starting with `0.1.4-beta.0`, the plugin logs the outage once, skips volume requests during offline reads and reconnects on the next successful status check. Checks run every five seconds by default (`pollInterval`).
+
 If the robot is unavailable, check `http://HOST:8000/api/daemon/status` from Homebridge's network environment. The daemon should return JSON including `type: "daemon_status"` and the motor mode. Verify the USB connection and power supply for Lite.
 
 Use **Test and wake** below the robot's settings in Homebridge UI to check the address and send a wake command if the robot is asleep. You can run the test before saving. It reports the detected model, daemon version and motor state or an error.

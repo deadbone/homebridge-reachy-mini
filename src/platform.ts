@@ -1,7 +1,11 @@
 import type { API, Characteristic, DynamicPlatformPlugin, Logging, PlatformAccessory, PlatformConfig, Service } from 'homebridge' with { 'resolution-mode': 'import' };
+import { once } from 'node:events';
 import { ReachyClient, type RobotStatus } from './client.js';
 import { parseConfig, PLATFORM_NAME, PLUGIN_NAME, shortcutId, type RobotConfig, type Shortcut } from './config.js';
 import { ReachyCamera } from './camera.js';
+
+// Homebridge warns after three seconds for the entire HomeKit read.
+const readTimeout = 2_000;
 
 class RobotAccessories {
   private readonly client: ReachyClient;
@@ -12,7 +16,7 @@ class RobotAccessories {
   private pollTimer?: NodeJS.Timeout;
   private followUp?: NodeJS.Timeout;
   private reading?: Promise<RobotStatus>;
-  private lastError?: string;
+  private offline = false;
   private closed = false;
 
   constructor(
@@ -56,7 +60,7 @@ class RobotAccessories {
     const powerService = accessory.getService(Switch) ?? accessory.addService(Switch, robot.name);
     powerService.setCharacteristic(Name, robot.name);
     this.power = powerService.getCharacteristic(On)
-      .onGet(() => this.homeKit('Read awake state', async () => (await this.refresh()).awake))
+      .onGet(async () => (await this.readStatusForHomeKit()).awake)
       .onSet(value => this.homeKit('Set awake state', async () => {
         try {
           await this.client.setAwake(value === true || value === 1);
@@ -70,10 +74,10 @@ class RobotAccessories {
       service.setCharacteristic(Name, shortcut.label);
       const trigger = service.getCharacteristic(On);
       trigger.updateValue(false);
-      trigger.onGet(() => this.homeKit('Read shortcut state', async () => {
-        await this.refresh();
+      trigger.onGet(async () => {
+        await this.readStatusForHomeKit();
         return this.pendingResets.has(trigger);
-      }));
+      });
       trigger.onSet(value => this.homeKit(`Run ${shortcut.label}`, async () => {
         if (value !== true && value !== 1) {
           this.resetSwitch(trigger);
@@ -121,10 +125,18 @@ class RobotAccessories {
     service.setCharacteristic(Name, accessory.displayName);
     let writing = Promise.resolve();
     service.getCharacteristic(On)
-      .onGet(() => this.homeKit('Read silent mode', async () => {
-        await writing;
-        return this.previousVolume(accessory) !== undefined && await this.client.readVolume() === 0;
-      }))
+      .onGet(async () => {
+        // Share the status check with the other switches. Never query volume during an outage.
+        const signal = AbortSignal.timeout(readTimeout);
+        await this.readStatusForHomeKit();
+        return this.homeKit('Read silent mode', async () => {
+          signal.throwIfAborted();
+          await Promise.race([writing, once(signal, 'abort')]);
+          signal.throwIfAborted();
+          if (this.offline || this.closed) throw this.unavailable();
+          return this.previousVolume(accessory) !== undefined && await this.client.readVolume(signal) === 0;
+        });
+      })
       .onSet(value => this.homeKit('Set silent mode', () => {
         const update = writing.then(() => this.setSilentMode(accessory, value === true || value === 1));
         writing = update.catch(() => undefined);
@@ -177,9 +189,15 @@ class RobotAccessories {
     void this.refresh().catch(() => undefined);
   }
 
+  private async readStatusForHomeKit(): Promise<RobotStatus> {
+    // Only the background poll may probe an offline robot, even when a retry is in flight.
+    if (this.offline || this.closed) throw this.unavailable();
+    return this.homeKit('Read robot status', () => this.refresh());
+  }
+
   private refresh(): Promise<RobotStatus> {
     if (!this.reading) {
-      this.reading = this.client.readStatus().then(status => {
+      this.reading = this.client.readStatus(AbortSignal.timeout(readTimeout)).then(status => {
         if (!this.closed) {
           const { FirmwareRevision, Model } = this.api.hap.Characteristic;
           this.power.updateValue(status.awake);
@@ -195,18 +213,18 @@ class RobotAccessories {
               info.updateCharacteristic(FirmwareRevision, status.version);
             }
           }
-          if (this.lastError) {
+          if (this.offline) {
             this.log.info(`${this.robot.name}: daemon connection restored.`);
-            this.lastError = undefined;
+            this.offline = false;
           }
         }
         return status;
       }).catch((error: unknown) => {
         if (!this.closed) {
-          const message = error instanceof Error ? error.message : String(error);
-          if (message !== this.lastError) {
-            this.log.warn(`${this.robot.name}: ${message}`);
-            this.lastError = message;
+          if (!this.offline) {
+            this.offline = true;
+            const message = error instanceof Error ? error.message : String(error);
+            this.log.warn(`${this.robot.name}: daemon unavailable. ${message}`);
           }
           this.power.updateValue(this.unavailable());
           this.camera?.stop();
@@ -223,11 +241,9 @@ class RobotAccessories {
     try {
       return await action();
     } catch (error) {
-      if (!this.closed) {
+      if (!this.closed && !this.offline) {
         const message = error instanceof Error ? error.message : String(error);
-        if (message !== this.lastError) {
-          this.log.warn(`${this.robot.name}: ${operation}: ${message}`);
-        }
+        this.log.warn(`${this.robot.name}: ${operation}: ${message}`);
       }
       throw this.unavailable();
     }
