@@ -11,11 +11,13 @@
 
 ## Depuis Homebridge UI ou npm
 
-Pour installer la bêta, exécute la commande suivante sur l’hôte Homebridge, puis redémarre Homebridge.
+Pour installer la version stable, exécute cette commande sur l’hôte Homebridge, puis redémarre Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@beta
+npm install -g homebridge-reachy-mini@latest
 ```
+
+Pour essayer une bêta, remplace `@latest` par `@beta`.
 
 ## Depuis le code source
 

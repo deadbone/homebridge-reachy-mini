@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Publish the sleep confirmation, per-robot connection test and optional Silent Mode switch from the 0.1.3 betas.
+- Add optional camera snapshots and live streaming. Camera Video starts off and remembers the user's choice.
+- Update the WebRTC library `werift` to 0.29.4 and refresh the development tools.
+
 ## 0.1.3-beta.6
 
 - Disable camera video by default. Turn on the Camera Video switch to enable previews and live video.

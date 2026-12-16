@@ -11,11 +11,13 @@
 
 ## From Homebridge UI or npm
 
-To install the beta channel, run this command on the Homebridge host and then restart Homebridge.
+To install the stable release, run this command on the Homebridge host and then restart Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@beta
+npm install -g homebridge-reachy-mini@latest
 ```
+
+To try a beta release, replace `@latest` with `@beta`.
 
 ## From source
 

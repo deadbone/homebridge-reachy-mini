@@ -32,6 +32,12 @@ Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et 
 
 ## Historique
 
+### 0.1.3
+
+- La version stable inclut la confirmation de mise en veille, le test de connexion par robot et l’interrupteur facultatif de mode silencieux.
+- La caméra facultative fournit des vignettes et la vidéo en direct. L’interrupteur Camera Video est désactivé au départ et mémorise le choix de l’utilisateur.
+- La bibliothèque WebRTC `werift` passe en version 0.29.4. Les outils de développement sont également à jour.
+
 ### 0.1.3-beta.2
 
 - Ajout de la caméra facultative par robot dans Maison, avec une vignette JPEG et le direct lorsque Reachy est éveillé.

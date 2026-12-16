@@ -18,11 +18,13 @@ The plugin sends requests to the configured robot daemons on your local network.
 
 ## Installation
 
-To install the beta channel, run this command on the Homebridge host and then restart Homebridge.
+To install the stable release, run this command on the Homebridge host and then restart Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@beta
+npm install -g homebridge-reachy-mini@latest
 ```
+
+To try a beta release, replace `@latest` with `@beta`.
 
 To install from source, clone this repository, then run `npm ci` and `npm pack`. Install the resulting `.tgz` on your Homebridge host as a local npm package using its generated filename.
 

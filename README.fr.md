@@ -18,11 +18,13 @@ Le plugin envoie ses requêtes aux services Reachy configurés sur ton réseau l
 
 ## Installation
 
-Pour installer la bêta, exécute la commande suivante sur l’hôte Homebridge, puis redémarre Homebridge.
+Pour installer la version stable, exécute cette commande sur l’hôte Homebridge, puis redémarre Homebridge.
 
 ```sh
-npm install -g homebridge-reachy-mini@beta
+npm install -g homebridge-reachy-mini@latest
 ```
+
+Pour essayer une bêta, remplace `@latest` par `@beta`.
 
 Pour installer depuis le code source, clone ce dépôt, puis exécute `npm ci` et `npm pack`. Installe le fichier `.tgz` obtenu sur l’hôte Homebridge comme paquet npm local en utilisant le nom du fichier généré.
 
