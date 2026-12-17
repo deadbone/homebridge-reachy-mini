@@ -9,10 +9,9 @@ Bring Reachy Mini Wireless and Lite into Apple Home through Homebridge. Use a sw
 ## Compatibility
 
 - **Robots** include Reachy Mini Wireless and Reachy Mini Lite. You can configure multiple robots in the same platform.
-- **Homebridge** supports `^1.8.0 || ^2.0.0` over HomeKit (HAP). With Node.js 26, use Homebridge 2.5.0 or later.
-- **Node.js** supports `^22.12.0 || ^24.0.0 || ^26.0.0`.
+- Check `engines` in [`package.json`](https://github.com/deadbone/homebridge-reachy-mini/blob/main/package.json) for supported Homebridge and Node.js releases. Use a Node.js release supported by your Homebridge installation. The plugin uses HAP for HomeKit.
 - **Reachy Mini daemon** must report the robot's motor state and expose the robot app lock and move routes. For app shortcuts, use a daemon that also supports the `/no-evict` app launch endpoint. The daemon's `/docs` page lists the routes available on your version.
-- **Firmware** `1.16.0` is compatible. JPEG snapshots and live video were verified on a Reachy Mini Wireless with this version.
+- **Camera** — JPEG snapshots and live video were verified on a Reachy Mini Wireless.
 
 The plugin sends requests to the configured robot daemons on your local network. It uses no cloud account or telemetry.
 
@@ -40,7 +39,7 @@ Open the plugin settings in Homebridge UI. Add a robot under **Robots**, set its
 
 When Homebridge runs in another network environment, find the local IP address of the computer connected to the Lite over USB. On that computer, run `reachy-mini-daemon --fastapi-host "<USB_HOST_LAN_IP>"`. Replace the entire placeholder, including the angle brackets, with the address you found. Enter that same address in Homebridge. Keep the computer and daemon running for automations.
 
-If you turn the robot off, Apple Home can show **No Response** for Awake, Silent Mode and shortcuts. Starting with `0.1.4`, the plugin logs the outage once, skips volume requests during offline reads and reconnects on the next successful status check. Checks run every five seconds by default (`pollInterval`).
+If you turn the robot off, Apple Home can show **No Response** for Awake, Silent Mode and shortcuts. The plugin logs the outage once, skips volume requests during offline reads and reconnects on the next successful status check. Checks run every five seconds by default (`pollInterval`).
 
 If the robot is unavailable, check `http://HOST:8000/api/daemon/status` from Homebridge's network environment. The daemon should return JSON including `type: "daemon_status"` and the motor mode. Verify the USB connection and power supply for Lite.
 
@@ -110,10 +109,10 @@ npm test
 npm run verify:pack
 ```
 
-[CI](.github/workflows/ci.yml) runs these checks on Node.js 22, 24 and 26. To publish an exact beta version, open **Actions → Publish to npm → Run workflow**, select `beta` and enter a version such as `0.1.3-beta.0`. In-repository pull requests also publish to `beta`. Merging an in-repository pull request into `main` still publishes to `latest`. A matching stable Git tag or an explicit manual `stable` run from `main` publishes the version in `package.json`. [Publish workflow](.github/workflows/publish.yml)
+[CI](.github/workflows/ci.yml) runs these checks on each supported Node.js release. To publish an exact beta version, open **Actions → Publish to npm → Run workflow**, select `beta` and enter the exact beta version. In-repository pull requests also publish to `beta`. Merging an in-repository pull request into `main` still publishes to `latest`. A matching stable Git tag or an explicit manual `stable` run from `main` publishes the version in `package.json`. [Publish workflow](.github/workflows/publish.yml)
 
 
 
 ## License
 
-[Apache License 2.0](LICENSE). Community plugin for Reachy Mini, a product of Pollen Robotics.
+[Apache License](LICENSE). Community plugin for Reachy Mini, a product of Pollen Robotics.

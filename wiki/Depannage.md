@@ -4,7 +4,7 @@
 
 ## Le robot est indisponible dans Maison
 
-Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. À partir de `0.1.4`, le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).
+Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. Le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).
 
 1. Vérifie que le robot est alimenté. Pour un Lite, vérifie aussi le câble USB et que son service est en cours d’exécution.
 2. Depuis l’environnement réseau de Homebridge, interroge le service avec `curl http://HOTE:8000/api/daemon/status`. Remplace `HOTE` et le port par les valeurs de ta [configuration](Configurer.md).

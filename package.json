@@ -1,10 +1,10 @@
 {
   "name": "homebridge-reachy-mini",
   "displayName": "Reachy Mini",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Control Reachy Mini Wireless and Lite from Apple Home through Homebridge.",
   "license": "Apache-2.0",
-  "author": "Thierry Lubrez",
+  "author": "deadbone",
   "homepage": "https://github.com/deadbone/homebridge-reachy-mini#readme",
   "repository": {
     "type": "git",

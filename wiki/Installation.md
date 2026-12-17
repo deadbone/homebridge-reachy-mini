@@ -5,9 +5,9 @@
 ## Prerequisites
 
 - A Reachy Mini **Wireless** on the local network or a **Lite** connected over USB with its power adapter plugged in.
-- Homebridge `^1.8.0 || ^2.0.0` and Node.js `^22.12.0 || ^24.0.0 || ^26.0.0`. With Node.js 26, use Homebridge 2.5.0 or later.
+- Check `engines` in [`package.json`](https://github.com/deadbone/homebridge-reachy-mini/blob/main/package.json) for supported Homebridge and Node.js releases. Use a Node.js release supported by your Homebridge installation.
 - A Reachy Mini daemon that exposes motor state, the robot app lock and move routes. App shortcuts also require `/api/apps/start-app/<id>/no-evict`. The daemon's `/docs` page lists the routes available in your version. [Reachy Mini API reference](https://huggingface.co/docs/reachy_mini/en/API/rest-api)
-- Firmware `1.16.0` was tested on a Reachy Mini Wireless, including camera snapshots and live video.
+- Camera snapshots and live video were tested on a Reachy Mini Wireless.
 
 ## From Homebridge UI or npm
 
@@ -30,4 +30,4 @@ npm ci
 npm pack
 ```
 
-On the Homebridge host, install the `.tgz` with `npm install -g ./homebridge-reachy-mini-0.1.0.tgz`, using the actual archive name. Restart Homebridge, then [add your robot](Configuration.md).
+On the Homebridge host, install the `.tgz` with `npm install -g ./package.tgz`, using the actual archive name. Restart Homebridge, then [add your robot](Configuration.md).

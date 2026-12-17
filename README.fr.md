@@ -9,10 +9,9 @@ Pilote Reachy Mini Wireless et Lite dans l’app Maison via Homebridge. Un inter
 ## Compatibilité
 
 - **Robots** compatibles avec Reachy Mini Wireless et Reachy Mini Lite. Une même plateforme peut gérer plusieurs robots.
-- **Homebridge** accepte `^1.8.0 || ^2.0.0` via HomeKit (HAP). Avec Node.js 26, utilise Homebridge 2.5.0 ou une version ultérieure.
-- **Node.js** accepte `^22.12.0 || ^24.0.0 || ^26.0.0`.
+- Consulte `engines` dans [`package.json`](https://github.com/deadbone/homebridge-reachy-mini/blob/main/package.json) pour connaître les versions de Homebridge et de Node.js prises en charge. Choisis une version de Node.js compatible avec ton installation Homebridge. Le plugin communique avec HomeKit via HAP.
 - **Service Reachy Mini** capable de fournir l’état des moteurs, l’occupation du robot et les routes de mouvement. Pour les raccourcis d’applications, utilise une version qui propose aussi la route de lancement `/no-evict`. La page `/docs` du service liste les routes disponibles sur ta version.
-- **Firmware** `1.16.0` compatible. La vignette JPEG et le flux vidéo en direct ont été vérifiés sur un Reachy Mini Wireless avec cette version.
+- **Caméra** — La vignette JPEG et le flux vidéo en direct ont été vérifiés sur un Reachy Mini Wireless.
 
 Le plugin envoie ses requêtes aux services Reachy configurés sur ton réseau local. Il fonctionne sans compte en ligne et sans télémétrie.
 
@@ -40,7 +39,7 @@ Ouvre les réglages du plugin dans Homebridge UI. Ajoute un robot dans **Robots*
 
 Lorsque Homebridge tourne dans un autre environnement réseau, relève l’IP locale de l’ordinateur relié au Lite en USB. Sur cet ordinateur, lance `reachy-mini-daemon --fastapi-host "<IP_LOCALE_ORDINATEUR_USB>"`. Remplace le marqueur entier, y compris les chevrons, par l’adresse relevée. Renseigne cette même adresse dans Homebridge. Garde l’ordinateur et le service actifs pour tes automatisations.
 
-Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. À partir de `0.1.4`, le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).
+Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. Le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).
 
 Si le robot est indisponible, vérifie `http://HOTE:8000/api/daemon/status` depuis l’environnement réseau de Homebridge. Le service doit renvoyer du JSON avec `type: "daemon_status"` et l’état des moteurs. Sur le Lite, vérifie aussi la connexion USB et l’alimentation.
 
@@ -111,7 +110,7 @@ npm test
 npm run verify:pack
 ```
 
-[L’intégration continue](.github/workflows/ci.yml) exécute ces vérifications sur Node.js 22, 24 et 26. Pour publier une bêta avec un numéro précis, ouvre **Actions → Publish to npm → Run workflow**, sélectionne `beta` et saisis une version comme `0.1.3-beta.0`. Les pull requests internes publient aussi sous `beta`. La fusion d’une pull request interne dans `main` publie sous `latest`. Un tag stable correspondant ou un lancement manuel explicite avec `stable` depuis `main` publie la version de `package.json`. [Workflow de publication](.github/workflows/publish.yml)
+[L’intégration continue](.github/workflows/ci.yml) exécute ces vérifications sur les versions de Node.js définies dans le workflow. Pour publier une bêta avec un numéro précis, ouvre **Actions → Publish to npm → Run workflow**, sélectionne `beta` et saisis le numéro de la bêta à publier. Les pull requests internes publient aussi sous `beta`. La fusion d’une pull request interne dans `main` publie sous `latest`. Un tag stable correspondant ou un lancement manuel explicite avec `stable` depuis `main` publie la version de `package.json`. [Workflow de publication](.github/workflows/publish.yml)
 
 La publication depuis GitHub Actions utilise [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) pour `deadbone/homebridge-reachy-mini` et `publish.yml`. Les changements par version figurent dans le [changelog](CHANGELOG.md).
 
@@ -119,4 +118,4 @@ La [vérification Homebridge](https://github.com/homebridge/plugins#plugin-verif
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Plugin communautaire pour Reachy Mini, un produit de Pollen Robotics.
+[Apache License](LICENSE). Plugin communautaire pour Reachy Mini, un produit de Pollen Robotics.
