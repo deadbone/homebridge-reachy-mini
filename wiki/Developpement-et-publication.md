@@ -32,6 +32,10 @@ Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et 
 
 ## Historique
 
+### 0.1.4
+
+- Les lectures des interrupteurs dans Maison sont limitées à deux secondes. Quand le robot est hors ligne, le plugin cesse de demander le volume et reprend les lectures au premier contrôle réussi.
+
 ### 0.1.4-beta.0
 
 - Limiter à deux secondes la lecture des interrupteurs dans Maison, vérification du volume comprise.

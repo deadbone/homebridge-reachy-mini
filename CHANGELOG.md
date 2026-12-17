@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- HomeKit switch reads now time out after two seconds. Once the robot is offline, the plugin skips volume requests and resumes normal reads after the next successful status check.
+
 ## 0.1.4-beta.0
 
 - Limit HomeKit switch reads to two seconds, including the volume check for Silent Mode.
