@@ -26,9 +26,11 @@ La publication utilise GitHub Actions comme éditeur de confiance npm pour le d�
 
 Après publication, Homebridge UI propose les mises à jour dans l’onglet **Plugins**. En ligne de commande, utilise `npm install -g homebridge-reachy-mini@latest` pour la stable ou `npm install -g homebridge-reachy-mini@beta` pour la bêta, puis redémarre Homebridge.
 
-## Vérification Homebridge
+## Certification Homebridge
 
-Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et une icône de 512 × 512 pixels. La vérification et l’affichage de l’icône sur la tuile du catalogue sont gérés par l’équipe Homebridge. Le code est sous licence Apache. [Procédure Homebridge](https://github.com/homebridge/plugins#plugin-verification) · [Licence](https://github.com/deadbone/homebridge-reachy-mini/blob/main/LICENSE)
+La certification exige une candidature et une revue distinctes.
+
+Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et une icône de 512 × 512 pixels. La certification et l’affichage de l’icône sur la tuile du catalogue sont gérés par l’équipe Homebridge. Le code est sous licence Apache. [Procédure Homebridge](https://github.com/homebridge/plugins#certified-by-homebridge) · [Licence](https://github.com/deadbone/homebridge-reachy-mini/blob/main/LICENSE)
 
 ## Historique
 

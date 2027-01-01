@@ -2,6 +2,12 @@
 
 [Overview](English.md) · [Français](Depannage.md)
 
+## Switches show No Response after editing settings
+
+In the beta, Homebridge retains unmatched switches while the plugin reports configuration warnings. Check the log, correct the settings and restart with the original IDs. A clean configuration removes unused switches. A malformed daemon reply produces a short error without the response text.
+
+Use a trusted network for HTTP and WebSocket signalling. The beta disables the default public STUN server. A snapshot waiting for robot status is cancelled if the robot goes offline or falls asleep.
+
 ## The robot is unavailable in Apple Home
 
 If you turn the robot off, Apple Home can show **No Response** for Awake, Silent Mode and shortcuts. The plugin logs the outage once, skips volume requests during offline reads and reconnects on the next successful status check. Checks run every five seconds by default (`pollInterval`).

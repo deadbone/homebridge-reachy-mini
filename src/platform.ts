@@ -278,7 +278,11 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
   }
 
   private configure(config: PlatformConfig): void {
-    const { robots, pollInterval } = parseConfig(config, message => this.log.warn(message));
+    let invalidSettings = false;
+    const { robots, pollInterval } = parseConfig(config, message => {
+      invalidSettings = true;
+      this.log.warn(message);
+    });
     const active = new Set<string>();
     const created: PlatformAccessory[] = [];
     const restored: PlatformAccessory[] = [];
@@ -318,9 +322,20 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
       } : undefined;
       this.controllers.push(new RobotAccessories(this.api, this.log, robot, accessory, shortcuts, silentAccessory, cameraConfig));
     }
-    const removed = [...this.cached.values()].filter(accessory => !active.has(accessory.UUID));
-    if (removed.length > 0) {
-      this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, removed);
+    const unused = [...this.cached.values()].filter(accessory => !active.has(accessory.UUID));
+    if (unused.length && invalidSettings) {
+      // An invalid ID may make it impossible to match a row to its cached switches.
+      // Only a clean configuration can confirm that a switch was deliberately removed.
+      this.log.warn('Keeping unmatched Reachy Mini switches unavailable until the settings are corrected.');
+      const { HapStatusError, HAPStatus } = this.api.hap;
+      const unavailable = (): never => { throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE); };
+      for (const accessory of unused) {
+        accessory.getService(this.api.hap.Service.Switch)?.getCharacteristic(this.api.hap.Characteristic.On)
+          .onGet(unavailable).onSet(unavailable)
+          .updateValue(new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE));
+      }
+    } else if (unused.length) {
+      this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, unused);
     }
     if (created.length > 0) {
       this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, created);

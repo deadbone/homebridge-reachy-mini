@@ -83,7 +83,8 @@ export class ReachyVideo {
 }
 
 class VideoPeer {
-  private readonly pc = new RTCPeerConnection({ iceServers: [], codecs: { video: [useH264()] } });
+  // An empty server list alone lets werift fall back to its public STUN server.
+  private readonly pc = new RTCPeerConnection({ iceServers: [], iceUseDefaultStunServer: false, codecs: { video: [useH264()] } });
   private readonly socket: WebSocket;
   private queue = Promise.resolve();
   private sessionId?: string;
@@ -104,7 +105,9 @@ class VideoPeer {
     this.socket.addEventListener('error', () => this.fail(new Error('The Reachy Mini video signalling connection failed.')));
     this.socket.addEventListener('close', () => this.fail(new Error('The Reachy Mini closed the video connection.')));
     this.socket.addEventListener('message', event => {
-      this.queue = this.queue.then(() => this.receive(event.data)).catch((error: unknown) => this.fail(asError(error)));
+      // JSON and SDP parser errors may contain private signalling data.
+      this.queue = this.queue.then(() => this.receive(event.data)).catch(() =>
+        this.fail(new Error('Invalid Reachy Mini video signalling message.')));
     });
     this.pc.ontrack = ({ track, transceiver }) => {
       if (track.kind !== 'video') return;
@@ -173,7 +176,7 @@ class VideoPeer {
       const producers = Array.isArray(message.producers) ? message.producers : [];
       const producer = producers.map(record).find(value => record(value?.meta)?.name === 'reachymini');
       if (typeof producer?.id !== 'string') {
-        throw new Error('The Reachy Mini did not advertise a camera stream.');
+        return this.fail(new Error('The Reachy Mini did not advertise a camera stream.'));
       }
       this.send({ type: 'startSession', peerId: producer.id });
     } else if (message?.type === 'sessionStarted' && typeof message.sessionId === 'string') {
@@ -199,11 +202,7 @@ class VideoPeer {
         await this.pc.addIceCandidate({ candidate: ice.candidate, sdpMLineIndex: typeof ice.sdpMLineIndex === 'number' ? ice.sdpMLineIndex : 0 });
       }
     } else if (message?.type === 'endSession') {
-      throw new Error('The Reachy Mini ended the video session.');
+      this.fail(new Error('The Reachy Mini ended the video session.'));
     }
   }
-}
-
-function asError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
 }

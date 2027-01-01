@@ -12,6 +12,20 @@ const SLEEP = '/api/move/play/goto_sleep';
 const MOVE = '/api/move/play/recorded-move-dataset/pollen-robotics/reachy-mini-emotions-library/welcoming1';
 const APP = '/api/apps/start-app/conversation/no-evict';
 
+test('daemon failures never echo response fragments or raw transport errors', async () => {
+  for (const transport of [
+    async () => new Response('fakeSecret=123'),
+    async () => { throw new Error('fakeSecret=123', { cause: new Error('fakeSecret=456') }); },
+  ]) {
+    const client = new ReachyClient('http://127.0.0.1', transport);
+    await assert.rejects(client.readStatus(), error => {
+      assert.match(error.message, /GET .*status failed/);
+      assert.doesNotMatch(error.message, /fakeSecret/);
+      return true;
+    });
+  }
+});
+
 function daemon(initial = {}) {
   const state = { mode: 'disabled', wireless: true, lock: 'free', moves: [], enableStatus: 200, wakeStatus: 200, wakeMoves: 0, ...initial };
   const calls = [];

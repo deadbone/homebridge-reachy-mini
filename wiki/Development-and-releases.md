@@ -26,9 +26,11 @@ Publishing uses GitHub Actions as a trusted publisher for the `deadbone/homebrid
 
 After publication, Homebridge UI offers updates on the **Plugins** tab. From the command line, use `npm install -g homebridge-reachy-mini@latest` for stable or `npm install -g homebridge-reachy-mini@beta` for beta, then restart Homebridge.
 
-## Homebridge verification
+## Homebridge certification
 
-The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 pixel icon. Verification and display of the icon on the catalog tile are managed by the Homebridge team. The code uses the Apache license. [Homebridge verification process](https://github.com/homebridge/plugins#plugin-verification) · [License](https://github.com/deadbone/homebridge-reachy-mini/blob/main/LICENSE)
+Certification requires a separate application and review.
+
+The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 pixel icon. Certification and display of the icon on the catalog tile are managed by the Homebridge team. The code uses the Apache license. [Homebridge certification process](https://github.com/homebridge/plugins#certified-by-homebridge) · [License](https://github.com/deadbone/homebridge-reachy-mini/blob/main/LICENSE)
 
 ## Release history
 

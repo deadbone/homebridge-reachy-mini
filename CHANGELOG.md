@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — Beta for configuration recovery and camera privacy
+
+- Keep unmatched switches unavailable while settings have errors, preserving rooms and automations.
+- Disable the WebRTC library's default public STUN server. Discard pending snapshots when the robot goes offline or falls asleep. Reject incomplete video session keys safely.
+- Keep raw daemon replies and signalling errors out of logs. Refresh the development dependencies used by ESLint.
+
 ## 2026-12-17 — Package metadata and documentation
 
 - Use the public alias for package authorship and copyright. Refer to the manifest for compatibility and to npm for releases.

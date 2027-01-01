@@ -13,7 +13,9 @@ Pilote Reachy Mini Wireless et Lite dans l’app Maison via Homebridge. Un inter
 - **Service Reachy Mini** capable de fournir l’état des moteurs, l’occupation du robot et les routes de mouvement. Pour les raccourcis d’applications, utilise une version qui propose aussi la route de lancement `/no-evict`. La page `/docs` du service liste les routes disponibles sur ta version.
 - **Caméra** — La vignette JPEG et le flux vidéo en direct ont été vérifiés sur un Reachy Mini Wireless.
 
-Le plugin envoie ses requêtes aux services Reachy configurés sur ton réseau local. Il fonctionne sans compte en ligne et sans télémétrie.
+Utilise un réseau local de confiance. Le service utilise HTTP et la signalisation de la caméra utilise WebSocket, tous deux sans chiffrement. Garde ces deux ports privés. La bêta désactive le serveur STUN public utilisé par défaut par la bibliothèque WebRTC. Le plugin fonctionne sans compte en ligne et sans télémétrie.
+
+Dans la bêta, en cas d’erreur de configuration, les interrupteurs sans correspondance affichent **Sans réponse**. Corrige les réglages en conservant les identifiants d’origine et redémarre Homebridge pour les récupérer. Une configuration valide retire les interrupteurs que tu as supprimés.
 
 ## Installation
 
@@ -114,7 +116,7 @@ npm run verify:pack
 
 La publication depuis GitHub Actions utilise [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) pour `deadbone/homebridge-reachy-mini` et `publish.yml`. Les changements par version figurent dans le [changelog](CHANGELOG.md).
 
-La [vérification Homebridge](https://github.com/homebridge/plugins#plugin-verification) est attribuée par l’équipe Homebridge. L’icône de la tuile dans Homebridge UI est gérée dans le catalogue du même projet. Le [PNG de 512 × 512](assets/icon.png) est inclus dans le paquet et prêt pour cette soumission.
+La [certification Homebridge](https://github.com/homebridge/plugins#certified-by-homebridge) nécessite une candidature et une revue distinctes. Le [PNG de 512 × 512](assets/icon.png) est inclus dans le paquet pour le catalogue.
 
 ## Licence
 

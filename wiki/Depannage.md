@@ -2,6 +2,12 @@
 
 [Accueil](Accueil.md) · [English](Troubleshooting.md)
 
+## Des interrupteurs affichent Sans réponse après une modification
+
+Dans la bêta, Homebridge conserve les interrupteurs sans correspondance tant que le plugin signale des erreurs de configuration. Consulte le journal, corrige les réglages et redémarre avec les identifiants d’origine. Une configuration valide retire les interrupteurs inutilisés. Si le service renvoie une réponse illisible, le journal indique l’erreur sans reproduire la réponse.
+
+Utilise un réseau de confiance pour HTTP et la signalisation WebSocket. La bêta désactive le serveur STUN public par défaut. Si le robot se déconnecte ou se met en veille pendant la vérification de son état, la capture en attente est annulée.
+
 ## Le robot est indisponible dans Maison
 
 Si tu éteins le robot, Maison peut afficher **Sans réponse** pour le réveil, le mode silencieux et les raccourcis. Le plugin signale la coupure une seule fois et les lectures hors ligne ne demandent plus le volume. La connexion se rétablit dès le prochain contrôle réussi, sans redémarrer Homebridge. Le contrôle a lieu toutes les cinq secondes par défaut (`pollInterval`).

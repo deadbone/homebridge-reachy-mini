@@ -53,6 +53,7 @@ export class ReachyCamera implements CameraStreamingDelegate {
   }
 
   stop(): void {
+    this.videoGeneration++;
     const error = new Error('Reachy Mini camera is unavailable.');
     for (const [id, session] of this.sessions) {
       // Prepared sessions can still receive a start request after the status changes.
@@ -93,8 +94,9 @@ export class ReachyCamera implements CameraStreamingDelegate {
       return;
     }
     if (this.closed || !isIP(request.targetAddress)
-      || request.video.srtpCryptoSuite !== this.api.hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80
-      || request.video.srtp_key.length !== 16 || request.video.srtp_salt.length !== 14) {
+      || request.video?.srtpCryptoSuite !== this.api.hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80
+      || !Buffer.isBuffer(request.video.srtp_key) || request.video.srtp_key.length !== 16
+      || !Buffer.isBuffer(request.video.srtp_salt) || request.video.srtp_salt.length !== 14) {
       const error = new Error('The Reachy Mini camera could not prepare a secure video stream.');
       if (!this.closed) this.log.debug(`${this.name}: ${error.message}`);
       callback(error);
@@ -153,7 +155,7 @@ export class ReachyCamera implements CameraStreamingDelegate {
     const generation = this.videoGeneration;
     if (this.videoBlocked) throw new Error('Reachy Mini camera video is blocked.');
     await this.requireAwake();
-    if (generation !== this.videoGeneration) throw new Error('Reachy Mini camera video was blocked.');
+    if (generation !== this.videoGeneration) throw new Error('Reachy Mini camera video was blocked or became unavailable.');
     return new Promise((resolve, reject) => {
       const buffers: Buffer[] = [];
       let size = 0;

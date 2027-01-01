@@ -1,6 +1,36 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ReachyCamera } = require('../dist/camera.js');
+const { ReachyVideo } = require('../dist/video.js');
+const { Buffer } = require('node:buffer');
+
+test('camera ICE has no external server and malformed signalling stays out of errors', async t => {
+  const { WebSocket, EventTarget, MessageEvent } = globalThis;
+  globalThis.WebSocket = class extends EventTarget { close() {} };
+  t.after(() => { globalThis.WebSocket = WebSocket; });
+  const video = new ReachyVideo('http://127.0.0.1');
+  t.after(() => video.stop());
+  const failure = new Promise(resolve => video.subscribe(() => {}, resolve));
+  const { pc, socket } = video.peer;
+  const { receiver } = pc.addTransceiver('video', { direction: 'recvonly' });
+  assert.deepEqual(receiver.dtlsTransport.iceTransport.connection.stunServers, []);
+  socket.dispatchEvent(new MessageEvent('message', { data: 'fakeSecret=123' }));
+  const error = await failure;
+  assert.match(error.message, /signalling/);
+  assert.doesNotMatch(error.message, /fakeSecret/);
+});
+
+test('a stopped camera discards an outstanding status reply before starting the encoder', async t => {
+  const hap = await import('@homebridge/hap-nodejs');
+  const camera = new ReachyCamera({ hap }, { debug() {} }, { readStatus: async () => ({ awake: true }) },
+    'Reachy', 'http://127.0.0.1', 'unavailable-ffmpeg');
+  t.after(() => camera.close());
+  const subscribe = t.mock.method(ReachyVideo.prototype, 'subscribe', () => () => {});
+  const result = new Promise(resolve => camera.handleSnapshotRequest({ width: 320, height: 180 }, resolve));
+  camera.stop();
+  assert.match((await result).message, /unavailable/);
+  assert.equal(subscribe.mock.callCount(), 0);
+});
 
 test('blocking video rejects new requests and cancels a snapshot waiting for robot status', async t => {
   const hap = await import('@homebridge/hap-nodejs');
@@ -61,9 +91,15 @@ test('the camera rejects missing session keys and unprepared starts before openi
   camera.prepareStream({ sessionID, targetAddress: '127.0.0.1', video: { srtpCryptoSuite: hap.SRTPCryptoSuites.NONE } }, prepare);
   assert.match(prepare.mock.calls[0].arguments[0].message, /secure video stream/);
 
+  for (const video of [undefined, { srtpCryptoSuite: hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80 },
+    { srtpCryptoSuite: hap.SRTPCryptoSuites.AES_CM_128_HMAC_SHA1_80, srtp_key: Buffer.alloc(16) }]) {
+    camera.prepareStream({ sessionID, targetAddress: '127.0.0.1', video }, prepare);
+    assert.match(prepare.mock.calls.at(-1).arguments[0].message, /secure video stream/);
+  }
+
   const start = t.mock.fn();
   camera.handleStreamRequest({ sessionID, type: hap.StreamRequestTypes.START }, start);
   assert.match(start.mock.calls[0].arguments[0].message, /not prepared/);
-  assert.equal(debug.mock.callCount(), 2);
+  assert.equal(debug.mock.callCount(), 5);
   assert.equal(readStatus.mock.callCount(), 0);
 });

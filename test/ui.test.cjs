@@ -11,7 +11,7 @@ test('the Homebridge UI test wakes the selected robot through the idle-checked c
     const woken = new Set();
     globalThis.fetch = async (url, options) => {
       if (url.hostname === 'offline.local') {
-        throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND offline.local') });
+        throw new TypeError('fetch failed', { cause: Object.assign(new Error('DNS failed'), { code: 'ENOTFOUND' }) });
       }
       assert.equal(url.port, url.hostname === '127.0.0.1' ? '8100' : '8000');
       const mode = modes.get(url.origin) ?? 'disabled';

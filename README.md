@@ -13,7 +13,9 @@ Bring Reachy Mini Wireless and Lite into Apple Home through Homebridge. Use a sw
 - **Reachy Mini daemon** must report the robot's motor state and expose the robot app lock and move routes. For app shortcuts, use a daemon that also supports the `/no-evict` app launch endpoint. The daemon's `/docs` page lists the routes available on your version.
 - **Camera** — JPEG snapshots and live video were verified on a Reachy Mini Wireless.
 
-The plugin sends requests to the configured robot daemons on your local network. It uses no cloud account or telemetry.
+Use a trusted local network. The daemon uses unencrypted HTTP and the camera uses unencrypted WebSocket signalling. Keep both ports private. The beta disables the WebRTC library's public STUN fallback. The plugin uses no cloud account or telemetry.
+
+In the beta, if settings contain errors, unmatched switches show **No Response**. Correct the settings and restart Homebridge with the original IDs to recover them. A valid configuration removes switches you deleted.
 
 ## Installation
 
@@ -111,7 +113,7 @@ npm run verify:pack
 
 [CI](.github/workflows/ci.yml) runs these checks on each supported Node.js release. To publish an exact beta version, open **Actions → Publish to npm → Run workflow**, select `beta` and enter the exact beta version. In-repository pull requests also publish to `beta`. Merging an in-repository pull request into `main` still publishes to `latest`. A matching stable Git tag or an explicit manual `stable` run from `main` publishes the version in `package.json`. [Publish workflow](.github/workflows/publish.yml)
 
-
+[Certification](https://github.com/homebridge/plugins#certified-by-homebridge) requires a separate application and review by Homebridge.
 
 ## License
 

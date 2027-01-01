@@ -154,26 +154,40 @@ export class ReachyClient {
     if (signal) {
       signals.push(signal);
     }
+    let response: Response;
     try {
-      const response = await this.transport(new URL(path, this.origin), {
+      response = await this.transport(new URL(path, this.origin), {
         method,
         headers: body ? { Accept: 'application/json', 'Content-Type': 'application/json' } : { Accept: 'application/json' },
         body: body && JSON.stringify(body),
         redirect: 'error',
         signal: AbortSignal.any(signals),
       });
-      if (!response.ok) {
-        await response.body?.cancel();
-        throw new Error(`HTTP ${response.status}`);
-      }
-      if (response.status === 204) {
-        return undefined;
-      }
+    } catch (error) {
+      throw this.requestFailure(method, path, error);
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new Error(`${method} ${path} failed: HTTP ${response.status}`);
+    }
+    if (response.status === 204) return undefined;
+    try {
       return await response.json();
     } catch (error) {
-      const cause = error instanceof Error ? error.cause : undefined;
-      const detail = cause instanceof Error && cause.message ? ` (${cause.message})` : '';
-      throw new Error(`${method} ${path} failed: ${error instanceof Error ? error.message : String(error)}${detail}`, { cause: error });
+      throw this.requestFailure(method, path, error);
     }
+  }
+
+  private requestFailure(method: string, path: string, error: unknown): Error {
+    // Neither the parser's response excerpt nor the raw network cause belongs in Homebridge logs.
+    const failure = (reason: string) => new Error(`${method} ${path} failed: ${reason}`);
+    if (error instanceof SyntaxError) return failure('invalid JSON response');
+    if (error instanceof Error && error.name === 'AbortError') return failure('request aborted');
+    if (error instanceof Error && error.name === 'TimeoutError') return failure('request timed out');
+    const code = error instanceof Error ? record(error.cause)?.code : undefined;
+    if (typeof code === 'string' && ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
+      return failure(`${code} ${new URL(this.origin).hostname}`);
+    }
+    return failure('network error');
   }
 }

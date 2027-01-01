@@ -113,6 +113,48 @@ test('two robots are independent and cached accessories retain their UUID when r
   assert.equal(accessories.get(studio.UUID).displayName, 'Renamed Studio Reachy');
 });
 
+test('configuration mistakes retain unavailable switches until repaired or deliberately removed', async t => {
+  const { api, hap, accessories, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: 'enabled' },
+  }));
+  const restart = async robots => {
+    api.emit('shutdown');
+    api.removeAllListeners();
+    const platform = new ReachyMiniPlatform(log, { robots }, api);
+    for (const item of accessories.values()) platform.configureAccessory(item);
+    api.emit('didFinishLaunching');
+    await flush();
+  };
+  const robot = { ...wireless, silentMode: true, apps: [{ name: 'Talk', app: 'talk' }] };
+  await restart([robot, lite]);
+  const [awake, shortcut, silent, other] = accessories.values();
+  const on = item => item.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
+  silent.context.previousSpeakerVolume = 42;
+  for (const robots of ['invalid', [null], [{ ...robot, port: 80000 }, lite], [{ ...robot, id: '' }, lite]]) {
+    await restart(robots);
+    assert.equal(accessories.size, 4);
+    const before = fetch.mock.callCount();
+    for (const item of [awake, shortcut, silent]) {
+      await assert.rejects(on(item).handleGetRequest(), e => e === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+      await assert.rejects(on(item).handleSetRequest(true), e => e === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+    }
+    assert.equal(fetch.mock.callCount(), before);
+  }
+  assert.equal(await on(other).handleGetRequest(), true);
+  await restart([{ ...robot, apps: [null] }, lite]);
+  assert.equal(await on(awake).handleGetRequest(), true);
+  await assert.rejects(on(shortcut).handleGetRequest());
+  await restart([robot, lite]);
+  assert.equal(silent.context.previousSpeakerVolume, 42);
+  assert.equal(await on(shortcut).handleGetRequest(), false);
+  await restart([lite]);
+  assert.deepEqual([...accessories.values()], [other]);
+  await restart([]);
+  assert.equal(accessories.size, 0);
+});
+
 test('shortcuts reset after dispatch and report a lost connection', async t => {
   const { api, hap, accessories, log } = await mockHomebridge();
   t.after(() => api.emit('shutdown'));
