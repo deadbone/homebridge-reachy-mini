@@ -20,10 +20,32 @@ test('provides no accessories by default and rejects malformed or duplicated ent
   const warnings = [];
   const parse = config => parseConfig(config, msg => warnings.push(msg));
   assert.deepEqual(parse(undefined), { robots: [], pollInterval: 5 });
-  const result = parse({ robots: [wireless, { ...lite, id: 'desk' }, { ...wireless, id: 'duplicate' }, { ...lite, host: 'https://localhost/path' }, { ...lite, port: 0 }], pollInterval: 1 });
+  const result = parse({ robots: [wireless, { ...wireless, id: 'duplicate' }, { ...lite, host: 'https://localhost/path' }, { ...lite, id: 'bad-port', port: 0 }], pollInterval: 1 });
   assert.deepEqual(result.robots.map(robot => robot.id), ['desk']);
   assert.equal(result.pollInterval, 5);
-  assert.equal(warnings.length, 5);
+  assert.equal(warnings.length, 4);
+});
+
+test('all rows sharing a trimmed ID are inactive, even when one has an invalid host', () => {
+  for (const host of ['other.local', 'http://other.local']) {
+    const warnings = [];
+    const conflict = { ...wireless, id: ' desk ', host };
+    const result = parseConfig({ robots: [wireless, lite, conflict] }, message => warnings.push(message));
+    assert.deepEqual(result.robots.map(robot => robot.id), ['studio']);
+    assert.ok(warnings.some(message => /desk.*duplicate ID/i.test(message)));
+  }
+});
+
+test('only boolean switch settings are accepted and omitted settings stay optional', () => {
+  for (const value of ['true', 'false', 0, 1, null, [], {}]) {
+    const warnings = [];
+    const { robots } = parseConfig({ robots: [{ ...wireless, silentMode: value, camera: value }, lite] }, message => warnings.push(message));
+    assert.equal(warnings.length, 2);
+    for (const key of ['silentMode', 'camera']) {
+      assert.ok(warnings.some(message => message.includes('desk') && message.includes(key)));
+      assert.equal(robots[0][key], false);
+    }
+  }
 });
 
 test('keeps stable action IDs when the Apple Home label changes', () => {

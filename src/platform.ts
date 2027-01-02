@@ -278,7 +278,11 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
   }
 
   private configure(config: PlatformConfig): void {
-    let invalidSettings = false;
+    // Only an explicit empty list confirms removal of all cached switches.
+    let invalidSettings = this.cached.size > 0 && config?.robots === undefined;
+    if (invalidSettings) {
+      this.log.warn('Missing robots list. Restore the list or set robots to [] to remove all Reachy Mini switches.');
+    }
     const { robots, pollInterval } = parseConfig(config, message => {
       invalidSettings = true;
       this.log.warn(message);
@@ -287,7 +291,7 @@ export class ReachyMiniPlatform implements DynamicPlatformPlugin {
     const created: PlatformAccessory[] = [];
     const restored: PlatformAccessory[] = [];
     const external: PlatformAccessory[] = [];
-    const ffmpeg = typeof config.ffmpegPath === 'string' && config.ffmpegPath.trim() ? config.ffmpegPath.trim() : 'ffmpeg';
+    const ffmpeg = typeof config?.ffmpegPath === 'string' && config.ffmpegPath.trim() ? config.ffmpegPath.trim() : 'ffmpeg';
     const { AccessoryInformation } = this.api.hap.Service;
     const { Name, Manufacturer, SerialNumber } = this.api.hap.Characteristic;
 

@@ -15,7 +15,7 @@ Pilote Reachy Mini Wireless et Lite dans l’app Maison via Homebridge. Un inter
 
 Utilise un réseau local de confiance. Le service utilise HTTP et la signalisation de la caméra utilise WebSocket, tous deux sans chiffrement. Garde ces deux ports privés. La bêta désactive le serveur STUN public utilisé par défaut par la bibliothèque WebRTC. Le plugin fonctionne sans compte en ligne et sans télémétrie.
 
-Dans la bêta, en cas d’erreur de configuration, les interrupteurs sans correspondance affichent **Sans réponse**. Corrige les réglages en conservant les identifiants d’origine et redémarre Homebridge pour les récupérer. Une configuration valide retire les interrupteurs que tu as supprimés.
+Dans la bêta, les robots qui partagent un identifiant restent inactifs jusqu’à ce que chacun ait un identifiant unique. Une valeur incorrecte pour `camera` ou `silentMode` désactive uniquement l’option concernée. Utilise `true` ou `false` sans guillemets. Les interrupteurs concernés affichent **Sans réponse**. Rétablis les identifiants et réglages d’origine, puis redémarre Homebridge. Si le champ `robots` est absent, les interrupteurs sont conservés. Indique `"robots": []` pour tous les retirer.
 
 ## Installation
 

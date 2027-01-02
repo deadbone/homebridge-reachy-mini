@@ -109,7 +109,18 @@ export function parseConfig(raw: unknown, warn: (message: string) => void): { ro
     warn('Robots must be an array.');
     return { robots, pollInterval };
   }
-  const ids = new Set<string>();
+  // A cached UUID can carry video permission. Never let row order choose its robot.
+  const idCounts = new Map<string, number>();
+  for (const rawRobot of configuredRobots) {
+    const id = nonEmpty(record(rawRobot)?.id);
+    if (identifier.test(id)) {
+      const count = (idCounts.get(id) ?? 0) + 1;
+      idCounts.set(id, count);
+      if (count === 2) {
+        warn(`Robot ${id} has a duplicate ID. All entries with this ID are disabled until corrected.`);
+      }
+    }
+  }
   const origins = new Set<string>();
   for (const [index, rawRobot] of configuredRobots.entries()) {
     const robot = record(rawRobot);
@@ -120,12 +131,19 @@ export function parseConfig(raw: unknown, warn: (message: string) => void): { ro
       warn(`Robot ${index + 1} needs a unique ID, name, hostname or IP address, and a valid port.`);
       continue;
     }
-    if (ids.has(id) || origins.has(origin)) {
-      warn(`Robot ${id} has a duplicate ID or address; keeping the first entry.`);
+    if (idCounts.get(id) !== 1) {
       continue;
     }
-    ids.add(id);
+    if (origins.has(origin)) {
+      warn(`Robot ${id} has a duplicate address. Keeping the first entry.`);
+      continue;
+    }
     origins.add(origin);
+    for (const key of ['silentMode', 'camera'] as const) {
+      if (robot[key] !== undefined && typeof robot[key] !== 'boolean') {
+        warn(`Robot ${id}: ${key} must be true or false. This option is disabled until corrected.`);
+      }
+    }
     robots.push({ id, name, origin, silentMode: robot.silentMode === true, camera: robot.camera === true,
       shortcuts: parseShortcuts(robot, message => warn(`${name}: ${message}`)) });
   }

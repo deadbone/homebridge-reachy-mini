@@ -155,6 +155,70 @@ test('configuration mistakes retain unavailable switches until repaired or delib
   assert.equal(accessories.size, 0);
 });
 
+test('ambiguous IDs, invalid flags and an omitted robot list protect cached switches and camera permissions', async t => {
+  const { api, hap, accessories, external, log } = await mockHomebridge();
+  t.after(() => api.emit('shutdown'));
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests.push(url.hostname);
+    return Response.json({ type: 'daemon_status', state: 'running', backend_status: { motor_control_mode: 'enabled' } });
+  });
+  const restart = async config => {
+    api.emit('shutdown');
+    api.removeAllListeners();
+    requests.length = 0;
+    external.clear();
+    const platform = new ReachyMiniPlatform(log, config, api);
+    for (const item of accessories.values()) platform.configureAccessory(item);
+    api.emit('didFinishLaunching');
+    await flush();
+  };
+  const robot = { ...wireless, camera: true, silentMode: true };
+  const conflict = { ...robot, name: 'Other', host: 'other.local' };
+  const on = item => item.getService(hap.Service.Switch).getCharacteristic(hap.Characteristic.On);
+  await restart({ robots: [robot, lite] });
+  const [awake, silent, video, independent] = accessories.values();
+  const assertUnavailable = async items => {
+    const before = requests.length;
+    for (const item of items) {
+      assert.equal(accessories.get(item.UUID), item);
+      const failed = error => error === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE;
+      await assert.rejects(on(item).handleGetRequest(), failed);
+      await assert.rejects(on(item).handleSetRequest(false), failed);
+    }
+    assert.equal(requests.length, before);
+  };
+  await on(video).handleSetRequest(true);
+  silent.context.previousSpeakerVolume = 37;
+  for (const robots of [[conflict, robot, lite], [robot, conflict, lite]]) {
+    await restart({ robots });
+    assert.deepEqual(requests, [lite.host]);
+    assert.equal(external.size, 0);
+    await assertUnavailable([awake, silent, video]);
+    assert.equal(await on(independent).handleGetRequest(), true);
+  }
+  await restart({ robots: [{ ...robot, camera: 'true' }, lite] });
+  assert.equal(external.size, 0);
+  await assertUnavailable([video]);
+  await restart({ robots: [{ ...robot, silentMode: 'false' }, lite] });
+  assert.equal(external.size, 1);
+  assert.equal(await on(video).handleGetRequest(), true);
+  await assertUnavailable([silent]);
+  assert.equal(await on(awake).handleGetRequest(), true);
+  await restart({ platform: 'ReachyMini' });
+  assert.deepEqual(requests, []);
+  assert.equal(external.size, 0);
+  await assertUnavailable([awake, silent, video, independent]);
+  await restart({ robots: [robot, lite] });
+  assert.equal(external.size, 1);
+  assert.equal(await on(video).handleGetRequest(), true);
+  assert.equal(silent.context.previousSpeakerVolume, 37);
+  await restart({ robots: [{ ...robot, silentMode: false, camera: false }, lite] });
+  assert.deepEqual([...accessories.values()], [awake, independent]);
+  await restart({ robots: [] });
+  assert.equal(accessories.size, 0);
+});
+
 test('shortcuts reset after dispatch and report a lost connection', async t => {
   const { api, hap, accessories, log } = await mockHomebridge();
   t.after(() => api.emit('shutdown'));

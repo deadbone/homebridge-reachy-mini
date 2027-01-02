@@ -15,7 +15,7 @@ Bring Reachy Mini Wireless and Lite into Apple Home through Homebridge. Use a sw
 
 Use a trusted local network. The daemon uses unencrypted HTTP and the camera uses unencrypted WebSocket signalling. Keep both ports private. The beta disables the WebRTC library's public STUN fallback. The plugin uses no cloud account or telemetry.
 
-In the beta, if settings contain errors, unmatched switches show **No Response**. Correct the settings and restart Homebridge with the original IDs to recover them. A valid configuration removes switches you deleted.
+In the beta, robots sharing an ID stay inactive until each has a unique ID. If `camera` or `silentMode` has an invalid value, only that option is disabled. Use `true` or `false` without quotes. Affected switches show **No Response**. Restore the original IDs and settings, then restart Homebridge. Omitting `robots` preserves saved switches. Set `"robots": []` to remove them all.
 
 ## Installation
 

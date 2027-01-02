@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Beta safeguards for saved switches
+
+- Pause all robots sharing an ID so commands and saved camera permissions cannot go to the wrong robot.
+- Warn about invalid `camera` and `silentMode` values and keep the affected switches unavailable until corrected.
+- Preserve switches when the robot list is missing. An explicit empty list still removes them.
+
 ## 2027-01-01 — Beta for configuration recovery and camera privacy
 
 - Keep unmatched switches unavailable while settings have errors, preserving rooms and automations.
