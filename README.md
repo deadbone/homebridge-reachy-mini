@@ -1,5 +1,7 @@
 # homebridge-reachy-mini
 
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/homebridge-reachy-mini.json&style=for-the-badge&logo=homebridge&logoColor=white)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
+
 [Lire en français](README.fr.md) · [English wiki](https://github.com/deadbone/homebridge-reachy-mini/wiki/English) · [Wiki en français](https://github.com/deadbone/homebridge-reachy-mini/wiki/Accueil) · [Changelog](CHANGELOG.md)
 
 ![Reachy Mini plugin icon](assets/icon.png)
