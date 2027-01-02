@@ -34,6 +34,12 @@ Le plugin fournit une plateforme dynamique, des réglages dans Homebridge UI et 
 
 ## Historique
 
+### Récupération des interrupteurs et confidentialité de la caméra
+
+- Conserver les interrupteurs et les automatisations si la liste des robots est absente ou si des réglages sont invalides. Suspendre les robots qui partagent un identifiant jusqu’à ce que chacun ait un identifiant unique.
+- Désactiver le serveur STUN public de secours, annuler les captures en attente si le robot se met en veille ou se déconnecte et refuser les clés vidéo incomplètes.
+- Exclure les réponses brutes du service et les données de signalisation vidéo des journaux d’erreur.
+
 ### Reprise après une coupure
 
 - Les lectures des interrupteurs dans Maison sont limitées à deux secondes. Quand le robot est hors ligne, le plugin cesse de demander le volume et reprend les lectures au premier contrôle réussi.

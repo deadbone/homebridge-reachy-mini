@@ -4,13 +4,13 @@
 
 ## Switches show No Response after editing settings
 
-In the beta, Homebridge retains unmatched switches while the plugin reports configuration warnings. Check the log, correct the settings and restart with the original IDs. A clean configuration removes unused switches. A malformed daemon reply produces a short error without the response text.
+Homebridge retains unmatched switches while the plugin reports configuration warnings. Check the log, correct the settings and restart with the original IDs. A clean configuration removes unused switches. A malformed daemon reply produces a short error without the response text.
 
 - **Duplicate ID** — Every robot sharing the ID stays inactive, including its camera. Restore each robot’s original ID. Reordering the list does not resolve the conflict.
 - **Invalid option** — In JSON, use `true` or `false` without quotes for `camera` and `silentMode`. Only the invalid option is disabled. The plugin retains the video preference and saved volume.
 - **Missing `robots` field** — Restore the list to recover the switches. Use `"robots": []` only to remove them all.
 
-Use a trusted network for HTTP and WebSocket signalling. The beta disables the default public STUN server. A snapshot waiting for robot status is cancelled if the robot goes offline or falls asleep.
+Use a trusted network for HTTP and WebSocket signalling. The plugin disables the default public STUN server. A snapshot waiting for robot status is cancelled if the robot goes offline or falls asleep.
 
 ## The robot is unavailable in Apple Home
 

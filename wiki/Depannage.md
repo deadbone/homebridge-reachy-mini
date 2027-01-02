@@ -4,13 +4,13 @@
 
 ## Des interrupteurs affichent Sans réponse après une modification
 
-Dans la bêta, Homebridge conserve les interrupteurs sans correspondance tant que le plugin signale des erreurs de configuration. Consulte le journal, corrige les réglages et redémarre avec les identifiants d’origine. Une configuration valide retire les interrupteurs inutilisés. Si le service renvoie une réponse illisible, le journal indique l’erreur sans reproduire la réponse.
+Homebridge conserve les interrupteurs sans correspondance tant que le plugin signale des erreurs de configuration. Consulte le journal, corrige les réglages et redémarre avec les identifiants d’origine. Une configuration valide retire les interrupteurs inutilisés. Si le service renvoie une réponse illisible, le journal indique l’erreur sans reproduire la réponse.
 
 - **Identifiant en double** — Tous les robots qui le partagent restent inactifs, caméra comprise. Rétablis l’identifiant d’origine de chacun. Changer leur ordre ne résout pas le conflit.
 - **Option incorrecte** — Dans le JSON, écris `true` ou `false` sans guillemets pour `camera` et `silentMode`. Seule l’option incorrecte est désactivée. Le plugin conserve le réglage vidéo et le volume mémorisé.
 - **Champ `robots` absent** — Rétablis la liste pour retrouver les interrupteurs. Utilise `"robots": []` uniquement pour tous les retirer.
 
-Utilise un réseau de confiance pour HTTP et la signalisation WebSocket. La bêta désactive le serveur STUN public par défaut. Si le robot se déconnecte ou se met en veille pendant la vérification de son état, la capture en attente est annulée.
+Utilise un réseau de confiance pour HTTP et la signalisation WebSocket. Le plugin désactive le serveur STUN public par défaut. Si le robot se déconnecte ou se met en veille pendant la vérification de son état, la capture en attente est annulée.
 
 ## Le robot est indisponible dans Maison
 

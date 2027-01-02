@@ -34,6 +34,12 @@ The plugin provides a dynamic platform, Homebridge UI settings and a 512 × 512 
 
 ## Release history
 
+### Switch recovery and camera privacy
+
+- Keep saved switches and automations when the robot list is missing or settings are invalid. Pause every robot sharing a duplicate ID until each has a unique ID.
+- Disable the public STUN fallback, cancel pending snapshots when a robot sleeps or disconnects, and reject incomplete stream keys.
+- Keep raw daemon replies and video signalling data out of error logs.
+
 ### Offline recovery
 
 - HomeKit switch reads now time out after two seconds. Once the robot is offline, the plugin skips volume requests and resumes normal reads after the next successful status check.

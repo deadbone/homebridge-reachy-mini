@@ -13,9 +13,9 @@ Pilote Reachy Mini Wireless et Lite dans l’app Maison via Homebridge. Un inter
 - **Service Reachy Mini** capable de fournir l’état des moteurs, l’occupation du robot et les routes de mouvement. Pour les raccourcis d’applications, utilise une version qui propose aussi la route de lancement `/no-evict`. La page `/docs` du service liste les routes disponibles sur ta version.
 - **Caméra** — La vignette JPEG et le flux vidéo en direct ont été vérifiés sur un Reachy Mini Wireless.
 
-Utilise un réseau local de confiance. Le service utilise HTTP et la signalisation de la caméra utilise WebSocket, tous deux sans chiffrement. Garde ces deux ports privés. La bêta désactive le serveur STUN public utilisé par défaut par la bibliothèque WebRTC. Le plugin fonctionne sans compte en ligne et sans télémétrie.
+Utilise un réseau local de confiance. Le service utilise HTTP et la signalisation de la caméra utilise WebSocket, tous deux sans chiffrement. Garde ces deux ports privés. Le plugin désactive le serveur STUN public utilisé par défaut par la bibliothèque WebRTC. Le plugin fonctionne sans compte en ligne et sans télémétrie.
 
-Dans la bêta, les robots qui partagent un identifiant restent inactifs jusqu’à ce que chacun ait un identifiant unique. Une valeur incorrecte pour `camera` ou `silentMode` désactive uniquement l’option concernée. Utilise `true` ou `false` sans guillemets. Les interrupteurs concernés affichent **Sans réponse**. Rétablis les identifiants et réglages d’origine, puis redémarre Homebridge. Si le champ `robots` est absent, les interrupteurs sont conservés. Indique `"robots": []` pour tous les retirer.
+Les robots qui partagent un identifiant restent inactifs jusqu’à ce que chacun ait un identifiant unique. Une valeur incorrecte pour `camera` ou `silentMode` désactive uniquement l’option concernée. Utilise `true` ou `false` sans guillemets. Les interrupteurs concernés affichent **Sans réponse**. Rétablis les identifiants et réglages d’origine, puis redémarre Homebridge. Si le champ `robots` est absent, les interrupteurs sont conservés. Indique `"robots": []` pour tous les retirer.
 
 ## Installation
 

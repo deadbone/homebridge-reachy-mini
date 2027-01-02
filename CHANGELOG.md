@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Stable release for switch recovery and camera privacy
+
+- Keep saved switches and automations when the robot list is missing or settings are invalid. Pause every robot sharing a duplicate ID until each has a unique ID.
+- Disable the public STUN fallback, cancel pending snapshots when a robot sleeps or disconnects, and reject incomplete stream keys.
+- Keep raw daemon replies and video signalling data out of error logs.
+
 ## 2027-01-02 — Beta safeguards for saved switches
 
 - Pause all robots sharing an ID so commands and saved camera permissions cannot go to the wrong robot.

@@ -13,9 +13,9 @@ Bring Reachy Mini Wireless and Lite into Apple Home through Homebridge. Use a sw
 - **Reachy Mini daemon** must report the robot's motor state and expose the robot app lock and move routes. For app shortcuts, use a daemon that also supports the `/no-evict` app launch endpoint. The daemon's `/docs` page lists the routes available on your version.
 - **Camera** — JPEG snapshots and live video were verified on a Reachy Mini Wireless.
 
-Use a trusted local network. The daemon uses unencrypted HTTP and the camera uses unencrypted WebSocket signalling. Keep both ports private. The beta disables the WebRTC library's public STUN fallback. The plugin uses no cloud account or telemetry.
+Use a trusted local network. The daemon uses unencrypted HTTP and the camera uses unencrypted WebSocket signalling. Keep both ports private. The plugin disables the WebRTC library's public STUN fallback. The plugin uses no cloud account or telemetry.
 
-In the beta, robots sharing an ID stay inactive until each has a unique ID. If `camera` or `silentMode` has an invalid value, only that option is disabled. Use `true` or `false` without quotes. Affected switches show **No Response**. Restore the original IDs and settings, then restart Homebridge. Omitting `robots` preserves saved switches. Set `"robots": []` to remove them all.
+Robots sharing an ID stay inactive until each has a unique ID. If `camera` or `silentMode` has an invalid value, only that option is disabled. Use `true` or `false` without quotes. Affected switches show **No Response**. Restore the original IDs and settings, then restart Homebridge. Omitting `robots` preserves saved switches. Set `"robots": []` to remove them all.
 
 ## Installation
 
